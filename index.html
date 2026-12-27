@@ -142,6 +142,7 @@ h4{margin:12px 0 6px;font-size:9px;letter-spacing:2px;color:var(--dim);font-weig
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'n/a':n.toLocaleString();
+const isExt=s=>s[1].startsWith('Extirpated'); /* statuses carry a year, e.g. 'Extirpated (1980)' */
 LAKES.forEach(l=>{l.species=l.species.map(([i,s])=>[SPN[i],STAT[s]])}); /* species are stored as short codes to keep the file small */
 
 const CAT={cold:{c:'#38d9f5',n:'Coldwater fisheries'},warm:{c:'#4ade80',n:'Warmwater fisheries'},mixed:{c:'#f472b6',n:'Mixed fisheries'},none:{c:'#a6adc0',n:'No principal fishery'}};
@@ -185,10 +186,10 @@ let current=null,curStream=null,streamsReady=false;
 LAKES.forEach(l=>{
   const k=l.cat=category(l);
   l.short=l.name.replace(/ \(.*\)/,'');
-  l.sp=new Set(l.species.filter(s=>s[1]!=='Extirpated').map(s=>s[0].toLowerCase()));
+  l.sp=new Set(l.species.filter(s=>!isExt(s)).map(s=>s[0].toLowerCase()));
   l.pr=new Set([...l.principal,...l.species.filter(s=>s[1]==='Principal Fishery').map(s=>s[0])].map(s=>s.toLowerCase()));
   l.pass=true;
-  l.hay=[l.name,l.aka.join(' '),l.midas,l.cty.join(' '),l.species.filter(s=>s[1]!=='Extirpated').map(s=>s[0]).join(' ')].join(' ').toLowerCase();
+  l.hay=[l.name,l.aka.join(' '),l.midas,l.cty.join(' '),l.species.filter(s=>!isExt(s)).map(s=>s[0]).join(' ')].join(' ').toLowerCase();
   const icon=L.divIcon({className:'',html:`<div class="pin" style="background:${CAT[k].c};color:${CAT[k].c}"></div>`,iconSize:[14,14],iconAnchor:[7,7]});
   l.marker=L.marker(l.ll,{icon,title:l.name}).on('click',()=>openLake(l));
   l.marker.bindTooltip(esc(l.short),{permanent:true,direction:'right',offset:[9,0],className:'lbl'});
@@ -342,7 +343,7 @@ function renderList(){
   $('#fres').textContent=filtersOn()?LAKES.filter(l=>l.pass&&inCounty(l)).length.toLocaleString():'';
   $('#sLakes').textContent=fmt(rows.length);
   $('#sAcres').textContent=fmt(Math.round(rows.reduce((s,l)=>s+l.acres,0)));
-  $('#sSpp').textContent=new Set(rows.flatMap(l=>l.species.filter(s=>s[1]!=='Extirpated').map(s=>s[0]))).size;
+  $('#sSpp').textContent=new Set(rows.flatMap(l=>l.species.filter(s=>!isExt(s)).map(s=>s[0]))).size;
   $('#sMax').textContent=fmt(Math.max(0,...rows.map(l=>l.max||0)));
   if(streamsReady)renderRivers();
 }
@@ -378,10 +379,10 @@ function openLake(l,stay){ /* stay: redraw the panel only, without moving the ma
   else map.flyTo(l.ll,13,{duration:1});
   $('#dName').textContent=l.name;
   $('#dSub').textContent=`${l.cty.join(' / ')} County · MIDAS ${String(l.midas).padStart(4,'0')}${l.aka.length?' · also listed as '+l.aka.join(', '):''}`;
-  const present=l.species.filter(s=>s[1]!=='Extirpated');
+  const present=l.species.filter(s=>!isExt(s));
   const principal=present.filter(s=>s[1]==='Principal Fishery').map(s=>s[0]);
   const others=present.filter(s=>s[1]!=='Principal Fishery').map(s=>s[0]);
-  const gone=l.species.filter(s=>s[1]==='Extirpated').map(s=>s[0]);
+  const gone=l.species.filter(isExt).map(s=>s[0]);
   const q=encodeURIComponent(l.short+' Maine');
   $('#dBody').innerHTML=`
   <div class="grid">${card('SURFACE AREA',l.acres==null?null:l.acres<10?+l.acres.toFixed(2):Math.round(l.acres),'ac')}${card('MAX DEPTH',l.max,'ft')}${card('MEAN DEPTH',l.mean,'ft')}

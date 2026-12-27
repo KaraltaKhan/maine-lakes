@@ -225,7 +225,7 @@ LAKES.forEach(l=>{
   l.sp=new Set(l.species.filter(s=>!isExt(s)).map(s=>s[0].toLowerCase()));
   l.pr=new Set([...l.principal,...l.species.filter(s=>s[1]==='Principal Fishery').map(s=>s[0])].map(s=>s.toLowerCase()));
   l.pass=true;
-  l.hay=[l.name,l.aka.join(' '),l.midas,l.cty.join(' '),l.species.filter(s=>!isExt(s)).map(s=>s[0]).join(' ')].join(' ').toLowerCase();
+  l.hay=[l.name,l.aka.join(' '),l.midas,String(l.midas).padStart(4,'0'),l.cty.join(' '),l.species.filter(s=>!isExt(s)).map(s=>s[0]).join(' ')].join(' ').toLowerCase();
   l.marker=L.marker(l.ll,{icon:pinIcon(CAT[k].c),title:l.name}).on('click',()=>openLake(l));
   l.marker.bindTooltip(esc(l.short),{permanent:true,direction:'right',offset:[9,0],className:'lbl'});
 });
@@ -465,7 +465,7 @@ $('#filters').addEventListener('keydown',e=>{ /* keep Tab inside the open sheet 
   if(document.activeElement===edge){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}
 });
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape')return;
+  if(e.key!=='Escape'||(e.target.id==='search'&&e.target.value))return; /* Escape in a filled search box only clears it */
   if($('#filters').classList.contains('is-open'))sheet(false);
   else if(MOBILE.matches&&openTab)$('#closePanel').click();
   else if(current||curStream)dismiss();
@@ -490,7 +490,7 @@ function refresh(){
   const z=map.getZoom(), view=map.getBounds().pad(.2), taken=[];
   const few=LAKES.reduce((n,l)=>n+(vis(l)?1:0),0)<=150; /* few matches: show them all, whatever the zoom */
   styleCounties();
-  siteGroup.clearLayers();
+  const sites=new Set(); /* only drop markers that are no longer wanted, so an open popup survives a map move */
   LAKES.forEach(l=>{ /* biggest first, so bigger lakes win label space */
     const sel=current===l, ok=vis(l);
     const boost=few?0:state.county?.3:1;
@@ -511,8 +511,10 @@ function refresh(){
       if(l.hl!==sel){l.hl=sel;l.shape.setStyle(sel?{color:COL.navy,weight:2.5,fillOpacity:.5,opacity:1}:{color:CAT[l.cat].c,weight:1,fillOpacity:.35,opacity:.9})}
     }
     if(state.ramps&&(sel||(ok&&z>=11&&view.intersects(l.bounds||L.latLngBounds([l.ll])))))
-      (l.siteMk||(l.siteMk=l.sites.map(s=>L.marker(s.ll,{icon:siteIcon,zIndexOffset:500,title:`${s.kind}, ${l.short}`}).bindPopup(`<b>${esc(l.short)}</b><br>${esc(s.kind)}${s.town?', '+esc(s.town):''}${s.info?'<br>'+esc(s.info):''}`)))).forEach(m=>siteGroup.addLayer(m));
+      (l.siteMk||(l.siteMk=l.sites.map(s=>L.marker(s.ll,{icon:siteIcon,zIndexOffset:500,title:`${s.kind}, ${l.short}`}).bindPopup(`<b>${esc(l.short)}</b><br>${esc(s.kind)}${s.town?', '+esc(s.town):''}${s.info?'<br>'+esc(s.info):''}`)))).forEach(m=>sites.add(m));
   });
+  siteGroup.getLayers().forEach(m=>sites.has(m)||siteGroup.removeLayer(m));
+  sites.forEach(m=>siteGroup.addLayer(m));
   if(streamsReady)refreshRivers(z,view);
 }
 map.on('moveend',refresh);
@@ -762,7 +764,7 @@ function initRivers(){
   if(query())runSearch();
 }
 const openRiver=id=>{map.closePopup();openStream(SMAP[id])};
-function openStream(s){
+function openStream(s,stay){
   current=null;curStream=s;
   const wqShort=(s.wq||'').split(' - ')[0]||null;
   const present=s.species.filter(x=>x[1]!=='Historic / protected');
@@ -791,7 +793,8 @@ function openStream(s){
       s.sections.length?sec('Book river sections',s.sections.map(x=>siteRow(x.ll,[x.name,x.species,x.season])).join('')+note('Section points are estimated on the river line, not surveyed fishing spots.')):'',
       s.dams.length?sec('Dams on this river',s.dams.map(x=>siteRow(x.ll,[x.name,x.town,x.fishway&&'fishway: '+x.fishway,x.breach&&'breach: '+x.breach])).join('')+note('The dam survey can include dams that have since been removed.')):'')
   };
-  showDrawer(s.name,[s.cty.length&&s.cty.join(' / ')+' County',wqShort?`class ${wqShort} river or stream`:'river or stream','stream '+s.id,s.approx&&'position approximate'].filter(Boolean).join(', '),tabs);
+  showDrawer(s.name,[s.cty.length&&s.cty.join(' / ')+' County',wqShort?`class ${wqShort} river or stream`:'river or stream','stream '+s.id,s.approx&&'position approximate'].filter(Boolean).join(', '),tabs,stay);
+  if(stay)return;
   if(s.bounds)fly(s.bounds,13);else flyPoint(s.ll,12);
   refresh();drawHalo();renderList();
 }
@@ -819,7 +822,7 @@ function sheetOff(){$('#filters').classList.remove('is-open');$('#scrim').hidden
     refresh();drawHalo();
   }).catch(e=>console.warn('outlines not loaded',e)).then(()=>{
     /* then the official rules and the rivers, side by side */
-    const redraw=s=>{regsState=s;if(current)openLake(current,true)};
+    const redraw=s=>{regsState=s;if(current)openLake(current,true);else if(curStream)openStream(curStream,true)};
     load('reg_codes.js').then(()=>load('lakes_regs.js')).then(()=>redraw('ready')).catch(e=>{console.warn('rules not loaded',e);redraw('failed')});
     load('streams_data.js').then(()=>load('streams_shapes.js')).then(initRivers).catch(e=>{console.warn('rivers not loaded',e);$('#rstats').textContent='Rivers and streams could not load. Reload the page to try again.'});
   });

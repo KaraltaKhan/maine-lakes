@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import type { Index, Lake, River } from './data';
+import { noFilters, select, type Filters } from './filters';
+import { buildSearch } from './search';
+import { fromParams, toParams } from './url';
+
+const species = ['Brook trout', 'Lake trout', 'Smallmouth bass'];
+const lake = (id: string, name: string, x: Partial<Lake> = {}): Lake => ({ id, name, cty: ['Oxford'], ll: [-70, 45], cat: 'cold', sp: [], pr: [], ...x });
+const river = (id: string, name: string, x: Partial<River> = {}): River => ({ id, name, cty: ['Oxford'], ll: [-70, 45], sp: [], ...x });
+const lakes = [
+  lake('390', 'Moosehead Lake', { cty: ['Piscataquis'], size: 75472, depth: 240, sp: [0, 1], pr: [1], launch: 1, stocked: 2026 }),
+  lake('12', 'Long Pond', { size: 10, sp: [2], cat: 'warm' }), lake('13', 'Long Pond', { size: 900, sp: [0] }),
+];
+const rivers = [
+  river('MS1', 'Kennebec River', { tier: 1, sp: [0], stocked: 2023, dam: 1 }),
+  river('MS2', 'Chemquasabamticook Stream'), river('MS3', 'Marsh Stream', { dam: 1 }),
+];
+const search = buildSearch({ species, lakes, rivers, codes: {}, countyBox: {} } as Index);
+const run = (f: Partial<Filters> = {}, q = '') => {
+  const m = select(lakes, rivers, { ...noFilters(), ...f }, search(q));
+  return [m.lakes.map(l => l.id), m.rivers.map(r => r.id)];
+};
+
+describe('filters', () => {
+  it('hides rivers without fishing information by default', () => {
+    expect(run()).toEqual([['390', '12', '13'], ['MS1']]);
+    expect(run({ allRivers: true })[1]).toHaveLength(3);
+  });
+  it('keeps lake-only and river-only filters from leaving the other kind behind', () => {
+    expect(run({ minDepth: 100 })).toEqual([['390'], []]);
+    expect(run({ dam: true })).toEqual([[], ['MS1', 'MS3']]);
+  });
+  it('applies stocking to both kinds', () => expect(run({ stocked: 2022 })).toEqual([['390'], ['MS1']]));
+  it('matches any or all fish, or only principal ones', () => {
+    expect(run({ species: [0, 1] })[0]).toEqual(['390', '13']);
+    expect(run({ species: [0, 1], all: true })[0]).toEqual(['390']);
+    expect(run({ species: [0], principal: true })).toEqual([[], []]);
+  });
+});
+describe('search', () => {
+  it('finds rivers that are hidden by default', () => expect(run({}, 'chemquasabamticook')).toEqual([[], ['MS2']]));
+  it('forgives misspelling', () => expect(run({}, 'chemquasabmticook')[1]).toEqual(['MS2']));
+  it('finds a lake by MIDAS number, with or without the zero', () => {
+    expect(run({}, '0390')[0]).toEqual(['390']); expect(run({}, '390')[0]).toEqual(['390']);
+  });
+  it('knows local fish names', () => expect(run({}, 'togue')[0]).toEqual(['390']));
+  it('puts the bigger of two same-named waters first', () => expect(run({}, 'long pond')[0]).toEqual(['13', '12']));
+});
+describe('address', () => {
+  it('survives a round trip', () => {
+    const s = { filters: { ...noFilters(), species: [1, 2], county: 'York', stocked: 2022, launch: true, off: ['warm' as const] }, query: 'long pond', id: '390' };
+    expect(fromParams(toParams(s, species), species)).toEqual(s);
+  });
+  it('ignores nonsense', () => expect(fromParams('?species=shark&county=mars&stocked=x&off=zzz', species)).toEqual({ filters: noFilters(), query: '', id: null }));
+});

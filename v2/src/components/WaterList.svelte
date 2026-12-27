@@ -1,0 +1,41 @@
+<script lang="ts">
+  /* Draws only the rows in view. The list is one Tab stop; arrow keys move between rows. */
+  import { tick } from 'svelte';
+  import { app } from '../lib/app.svelte';
+  import { CATEGORIES, fmt, isLake, type Water } from '../lib/data';
+
+  let { items, label }: { items: Water[]; label: string } = $props();
+  const ROW = 44;
+  let box = $state<HTMLDivElement>(), top = $state(0), height = $state(400), at = $state(0);
+  const first = $derived(Math.max(0, Math.floor(top / ROW) - 4));
+  const rows = $derived(items.slice(first, first + Math.ceil(height / ROW) + 9));
+  const tabRow = $derived(Math.min(Math.max(at, first), first + rows.length - 1)); /* always a row that exists */
+  $effect(() => { items; at = 0; box?.scrollTo(0, 0); });
+
+  async function onkeydown(e: KeyboardEvent) {
+    const page = Math.max(1, Math.floor(height / ROW) - 1);
+    const step = { ArrowDown: 1, ArrowUp: -1, PageDown: page, PageUp: -page, Home: -Infinity, End: Infinity }[e.key];
+    if (step == null || !box) return;
+    e.preventDefault();
+    at = Math.max(0, Math.min(items.length - 1, tabRow + step));
+    if (at * ROW < box.scrollTop) box.scrollTop = at * ROW;
+    else if ((at + 1) * ROW > box.scrollTop + height) box.scrollTop = (at + 1) * ROW - height;
+    top = box.scrollTop;
+    await tick();
+    box.querySelector<HTMLElement>(`[data-i="${at}"]`)?.focus({ preventScroll: true });
+  }
+  const size = (w: Water) => w.size == null ? '' : isLake(w) ? (w.size < 10 ? w.size.toFixed(1) : fmt(Math.round(w.size))) + ' ac' : w.size + ' mi';
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div class="vlist" bind:this={box} bind:clientHeight={height} onscroll={() => { top = box!.scrollTop; }} {onkeydown} role="list" aria-label={label}>
+  <div style:height="{items.length * ROW}px" role="presentation"></div>
+  {#each rows as w, k (w.id)}
+    <div role="listitem" aria-setsize={items.length} aria-posinset={first + k + 1}>
+      <button class="lk" style:top="{(first + k) * ROW}px" data-i={first + k} tabindex={first + k === tabRow ? 0 : -1} aria-current={app.selected === w ? 'true' : undefined} onclick={() => { at = first + k; app.open(w); }}>
+        <span class={['sw', !isLake(w) && 'sw--line']} style:--c={isLake(w) ? CATEGORIES[w.cat].color : w.tier ? 'var(--river)' : 'var(--river-minor)'}></span>
+        <span>{w.name}</span><span class="lk__n">{size(w)}</span>
+      </button>
+    </div>
+  {/each}
+</div>

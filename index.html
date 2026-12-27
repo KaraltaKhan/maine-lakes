@@ -84,7 +84,7 @@
             <div class="group"><div class="seg" id="spMode"><button data-m="any">Any selected</button><button data-m="all">All selected</button></div>
               <div class="colhead"><span>Fish</span><span>Lakes</span><span>Rivers</span></div>
               <div id="spList"></div></div>
-            <div class="group"><h3>Lake fisheries</h3><div id="spLake"></div></div>
+            <div class="group"><h3>Fisheries</h3><div id="spLake"></div></div>
           </div>
           <div data-sect="access" hidden>
             <div class="group"><h3>Show only waters with</h3><div id="acFilter"></div></div>
@@ -242,7 +242,7 @@ const minAcres=z=>z>=12?0:z>=11?150:z>=10?450:z>=9?1200:z>=8?3000:8000;
 const inCounty=l=>!state.county||l.cty.includes(state.county);
 
 /* ---------- filters ---------- */
-/* sp, all and launch apply to lakes and rivers alike; the rest of F is for lakes and RV is for rivers. */
+/* sp, all, launch and stocked apply to lakes and rivers alike; the rest of F is for lakes (and hides rivers) and RV is for rivers. */
 const F0={all:false,principal:false,stocked:0,minAcres:0,minDepth:0,launch:false,clean:false,clear:false,heritage:false};
 const RV0={fishing:true,book:false,regs:false,dam:false};
 const F={sp:new Set(),...F0}, RV={...RV0};
@@ -262,8 +262,9 @@ function passes(l){
   return true;
 }
 function rpass(s){
-  if(RV.fishing&&!s.tier&&!((RV.dam&&s.dams.length)||(F.launch&&s.sites.length)))return false;
+  if(F.minAcres||F.minDepth||F.clean||F.clear||F.heritage||(F.sp.size&&F.principal))return false;
   if(F.sp.size&&!wants(s.sp))return false;
+  if(F.stocked&&!(s.lastStocked&&+s.lastStocked.slice(0,4)>=F.stocked))return false;
   if(RV.book&&!(s.notes||s.season||s.book))return false;
   if(RV.regs&&!(s.regCodes.length||s.regs))return false;
   if(F.launch&&!s.sites.length)return false;
@@ -271,7 +272,10 @@ function rpass(s){
   return true;
 }
 const vis=l=>state.water!=='rivers'&&state[l.cat]&&inCounty(l)&&l.pass;
-const rvis=s=>state.water!=='lakes'&&state.rivers&&s.pass&&inCounty(s);
+/* Rivers with no fishing information stay hidden by default, but a search still finds them. */
+const quiet=s=>RV.fishing&&!s.tier&&!((RV.dam&&s.dams.length)||(F.launch&&s.sites.length));
+const found=w=>w.hay.includes(query()); /* always true when the search box is empty */
+const rvis=s=>state.water!=='lakes'&&state.rivers&&s.pass&&inCounty(s)&&(!quiet(s)||(query()&&found(s)));
 const LAYERS_WATER=['cold','warm','mixed','none','rivers'];
 
 /* Every active filter, with the way to remove it: drives the tokens, the badges and Reset. */
@@ -315,7 +319,7 @@ function syncUI(){
   $$('[data-active]').forEach(b=>b.textContent=act.length||'');
   $('#reset').disabled=!act.length&&!F.principal&&!F.all&&!query()&&LAYERS_WATER.every(k=>state[k]);
   $('#tokens').innerHTML=act.map((t,i)=>`<button class="token" data-i="${i}" aria-label="Remove filter: ${esc(t.label)}">${esc(t.label)}${ico('x')}</button>`).join('');
-  const nl=LAKES.filter(vis).length, nr=streamsReady?STREAMS.filter(rvis).length:0;
+  const nl=LAKES.filter(l=>vis(l)&&found(l)).length, nr=streamsReady?STREAMS.filter(s=>rvis(s)&&found(s)).length:0;
   const rt=streamsReady?plural(nr,'river'):riversFailed?'rivers not loaded':'loading rivers…';
   const txt=state.water==='lakes'?plural(nl,'lake'):state.water==='rivers'?rt:`${plural(nl,'lake')}, ${rt}`;
   $('#matches').textContent=txt;$('#doneFilters').textContent='Show '+txt;
@@ -325,8 +329,8 @@ function syncUI(){
 $('#tokens').onclick=e=>{const b=e.target.closest('.token');if(!b)return;activeFilters()[b.dataset.i].off();apply();($('.token')||$('#closePanel')).focus()};
 $('#reset').onclick=()=>{F.sp.clear();Object.assign(F,F0);Object.assign(RV,RV0);state.county=null;state.water='all';LAYERS_WATER.forEach(k=>state[k]=true);$('#search').value='';apply()};
 $('#zoomMatches').onclick=()=>{
-  const lakes=state.water!=='rivers'&&!(openTab==='explore'&&exTab==='rivers')?LAKES.filter(vis).map(l=>l.ll):[];
-  const rivers=streamsReady&&!(openTab==='explore'&&exTab==='lakes')?STREAMS.filter(rvis).map(s=>s.ll):[];
+  const lakes=state.water!=='rivers'&&!(openTab==='explore'&&exTab==='rivers')?LAKES.filter(l=>vis(l)&&found(l)).map(l=>l.ll):[];
+  const rivers=streamsReady&&!(openTab==='explore'&&exTab==='lakes')?STREAMS.filter(s=>rvis(s)&&found(s)).map(s=>s.ll):[];
   const pts=lakes.concat(rivers);if(!pts.length)return;
   if(MOBILE.matches)showPanel(null);
   fly(L.latLngBounds(pts),12);
@@ -565,7 +569,7 @@ function renderRivers(){
 $('#list').onclick=e=>{const d=e.target.closest('.lk');if(d)openLake(LAKES.find(l=>l.midas==d.dataset.id))};
 $('#rlist').onclick=e=>{const d=e.target.closest('.lk');if(d)openRiver(d.dataset.id)};
 function runSearch(){
-  renderList();syncUI();
+  refresh();renderList();syncUI();
   if(!query())return;
   if(openTab!=='explore')showPanel('explore');
   if(exTab==='lakes'&&!rowsL.length&&rowsR.length)exTab='rivers';

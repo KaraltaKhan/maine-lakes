@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { app, type BaseId, type Sort } from '../lib/app.svelte';
-  import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, type Category, type Water } from '../lib/data';
-  import { lakeOnly, riverOnly } from '../lib/filters';
-  import { BASES } from '../lib/style';
-  import Check from './Check.svelte';
-  import Combo from './Combo.svelte';
+  import { app, type BaseId, type Sort } from '../../lib/app.svelte';
+  import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, type Category, type Water } from '../../lib/data';
+  import { lakeOnly, riverOnly } from '../../lib/filters';
+  import { BASES } from '../../lib/style';
+  import Check from '../ui/Check.svelte';
+  import Combo from '../ui/Combo.svelte';
   import FishList from './FishList.svelte';
-  import Icon from './Icon.svelte';
+  import Icon from '../ui/Icon.svelte';
   import More from './More.svelte';
   import WaterList from './WaterList.svelte';
 

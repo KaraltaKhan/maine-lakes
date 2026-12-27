@@ -4,8 +4,8 @@
   import { fmt, LAWS_URL } from '../lib/data';
   import { LEGAL } from '../lib/legal';
   import { clearStored, gpc, privacy, setConsent, stored } from '../lib/prefs.svelte';
-  import Ext from './Ext.svelte';
-  import Icon from './Icon.svelte';
+  import Ext from './ui/Ext.svelte';
+  import Icon from './ui/Icon.svelte';
 
   let el: HTMLDialogElement, body = $state<HTMLElement>(), keep = $state(privacy.consent?.prefs ?? false);
   const page = $derived<LegalPage | null>(app.dialog && app.dialog in LEGAL ? app.dialog as LegalPage : null);

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { app } from '../lib/app.svelte';
-  import { LAWBOOK_URL, LAWS_URL, RULES_YEAR, rulesOutdated } from '../lib/data';
-  import Ext from './Ext.svelte';
-  import Group from './Group.svelte';
-  import Warning from './Warning.svelte';
+  import { app } from '../../lib/app.svelte';
+  import { LAWBOOK_URL, LAWS_URL, RULES_YEAR, rulesOutdated } from '../../lib/data';
+  import Ext from '../ui/Ext.svelte';
+  import Group from '../ui/Group.svelte';
+  import Warning from '../ui/Warning.svelte';
   let { codes, text, river = false }: { codes: string[]; text: string; river?: boolean } = $props();
 </script>
 {#if rulesOutdated()}<Warning title="These are the {RULES_YEAR} rules and they may have changed."><p>Check the current MDIFW law book before fishing.</p></Warning>{/if}

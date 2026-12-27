@@ -1,5 +1,5 @@
 {
-  "name": "maine-lakes-v2",
+  "name": "maine-lakes",
   "private": true,
   "version": "2.0.0",
   "type": "module",
@@ -24,7 +24,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@fontsource-variable/archivo": "^6.0.0",
     "maplibre-gl": "^6.23.1",
     "minisearch": "^7.3.0",
     "pmtiles": "^4.5.0"

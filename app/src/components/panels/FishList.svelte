@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { app } from '../lib/app.svelte';
-  import { fmt } from '../lib/data';
-  import Check from './Check.svelte';
+  import { app } from '../../lib/app.svelte';
+  import { fmt } from '../../lib/data';
+  import Check from '../ui/Check.svelte';
   const TOP = ['Brook trout', 'Lake trout', 'Landlocked salmon', 'Smallmouth bass', 'Largemouth bass', 'Brown trout', 'Rainbow trout', 'Northern pike', 'White perch', 'Chain pickerel'];
   const f = $derived(app.filters), counts = $derived(app.counts);
   const names = $derived(app.index?.species ?? []);

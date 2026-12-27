@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { app } from '../lib/app.svelte';
-  import { COUNTIES, NUMBER_OPTIONS } from '../lib/data';
-  import Check from './Check.svelte';
-  import Combo from './Combo.svelte';
+  import { app } from '../../lib/app.svelte';
+  import { COUNTIES, NUMBER_OPTIONS } from '../../lib/data';
+  import Check from '../ui/Check.svelte';
+  import Combo from '../ui/Combo.svelte';
   import FishList from './FishList.svelte';
-  import Icon from './Icon.svelte';
+  import Icon from '../ui/Icon.svelte';
   const f = $derived(app.filters);
   const hasBook = $derived(!!app.index?.rivers.some(r => r.book));
   let closer: HTMLButtonElement;

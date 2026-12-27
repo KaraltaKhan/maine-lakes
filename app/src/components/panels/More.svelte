@@ -1,9 +1,9 @@
 <script lang="ts">
   /* the links at the foot of the sidebar; on phones they are the More panel */
-  import { app } from '../lib/app.svelte';
-  import { LAWS_URL } from '../lib/data';
-  import Ext from './Ext.svelte';
-  import Icon from './Icon.svelte';
+  import { app } from '../../lib/app.svelte';
+  import { LAWS_URL } from '../../lib/data';
+  import Ext from '../ui/Ext.svelte';
+  import Icon from '../ui/Icon.svelte';
   let { side = false }: { side?: boolean } = $props();
 </script>
 {#if side}

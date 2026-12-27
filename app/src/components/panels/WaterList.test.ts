@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import '../test/dom';
+import '../../test/dom';
 import { flushSync, mount, tick, unmount } from 'svelte';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { Lake } from '../lib/data';
+import type { Lake } from '../../lib/data';
 import WaterList from './WaterList.svelte';
 
 const items: Lake[] = Array.from({ length: 100 }, (_, i) => ({ id: String(i + 1), name: 'Pond ' + i, cty: ['Oxford'], ll: [-70, 45], cat: 'cold', sp: [], pr: [] }));

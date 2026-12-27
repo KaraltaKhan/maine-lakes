@@ -3,12 +3,12 @@
   import logo from './assets/logo.svg';
   import CookieBar from './components/CookieBar.svelte';
   import Dialogs from './components/Dialogs.svelte';
-  import Drawer from './components/Drawer.svelte';
-  import Filters from './components/Filters.svelte';
-  import Icon from './components/Icon.svelte';
+  import Drawer from './components/details/Drawer.svelte';
+  import Filters from './components/panels/Filters.svelte';
+  import Icon from './components/ui/Icon.svelte';
   import MapView from './components/MapView.svelte';
-  import More from './components/More.svelte';
-  import Panel from './components/Panel.svelte';
+  import More from './components/panels/More.svelte';
+  import Panel from './components/panels/Panel.svelte';
   import { app, type Section } from './lib/app.svelte';
   import { colorOf, LAWS_URL } from './lib/data';
   import type { IconName } from './lib/icons';

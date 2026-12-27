@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import '../test/dom';
+import '../../test/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { app } from '../lib/app.svelte';
-import type { River, Water } from '../lib/data';
+import { app } from '../../lib/app.svelte';
+import type { River, Water } from '../../lib/data';
 import Drawer from './Drawer.svelte';
 
 const river = (id: string, cty: string[]): River => ({ id, name: 'Test Stream', cty, ll: [-70, 45], sp: [] });

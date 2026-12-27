@@ -1,6 +1,6 @@
 <script lang="ts">
   /* the water's own outline, small; a plain dot when the state has no shape for it */
-  import { app } from '../lib/app.svelte';
+  import { app } from '../../lib/app.svelte';
   let { id, color, line = false }: { id: string; color: string; line?: boolean } = $props();
   const g = $derived(app.glyphs[id]);
 </script>

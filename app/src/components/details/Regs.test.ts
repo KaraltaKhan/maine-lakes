@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import '../test/dom';
+import '../../test/dom';
 import { mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Regs from './Regs.svelte';

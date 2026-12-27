@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { app } from '../lib/app.svelte';
-  import type { LatLng } from '../lib/data';
-  import Ext from './Ext.svelte';
-  import Icon from './Icon.svelte';
+  import { app } from '../../lib/app.svelte';
+  import type { LatLng } from '../../lib/data';
+  import Ext from '../ui/Ext.svelte';
+  import Icon from '../ui/Icon.svelte';
   let { ll, title, kind = '', info = '', directions = false }: { ll: LatLng; title: string; kind?: string; info?: string; directions?: boolean } = $props();
   const where = $derived(ll.map(n => n.toFixed(5)).join(', '));
   async function copy() {

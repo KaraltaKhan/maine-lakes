@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { app } from '../lib/app.svelte';
-  import { AS_OF, fmt, type River, type RiverDetail } from '../lib/data';
-  import Group from './Group.svelte';
+  import { app } from '../../lib/app.svelte';
+  import { AS_OF, fmt, type River, type RiverDetail } from '../../lib/data';
+  import Group from '../ui/Group.svelte';
   import Regs from './Regs.svelte';
   import SiteRow from './SiteRow.svelte';
-  import Stats from './Stats.svelte';
+  import Stats from '../ui/Stats.svelte';
   import Stocking from './Stocking.svelte';
-  import Tokens from './Tokens.svelte';
-  import Warning from './Warning.svelte';
+  import Tokens from '../ui/Tokens.svelte';
+  import Warning from '../ui/Warning.svelte';
 
   let { w, d }: { w: River; d: RiverDetail } = $props();
   const PROTECTED = 'Historic / protected';

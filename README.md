@@ -1,9 +1,11 @@
-# maine-lakes
+# Maine Lakes
 
 An interactive fishing atlas of Maine's lakes, ponds, rivers and streams: https://soup6.github.io/maine-lakes/
 
-- `v2/`: the source, in Svelte and MapLibre. See [v2/README.md](v2/README.md).
-- `index.html`, `assets/`, `data/`: the built site, which GitHub Pages serves. Do not edit these; run `npm run site` in `v2/` and commit the result.
-- `lakes_*.js`, `streams_*.js`, `reg_codes.js`: the data the build reads. Their original generators are not in this project, so corrections are made in these files; see [v2/README.md](v2/README.md) for details.
+| Folder | What it is |
+| --- | --- |
+| `app/` | The app's source, in Svelte and MapLibre. Start with [app/README.md](app/README.md). |
+| `source-data/` | The lake, river and rule records the build reads. Correct wrong values here. |
+| `index.html`, `assets/`, `data/` | The built site, which GitHub Pages serves from the top folder. Do not edit these: run `npm run site` in `app/` and commit the result. |
 
-The original single-file atlas was replaced by v2. Its last version is `index.html` in the commit just before "Replace the original atlas with v2".
+The first version of the atlas was a single file. Its last copy is `index.html` in commit 33261eb.

@@ -1,10 +1,10 @@
 <script lang="ts">
   /* Draws only the rows in view. The list is one Tab stop; arrow keys move between rows. */
   import { tick } from 'svelte';
-  import { app } from '../lib/app.svelte';
-  import Glyph from './Glyph.svelte';
-  import Icon from './Icon.svelte';
-  import { CATEGORIES, colorOf, isLake, sizeOf, type Water } from '../lib/data';
+  import { app } from '../../lib/app.svelte';
+  import Glyph from '../ui/Glyph.svelte';
+  import Icon from '../ui/Icon.svelte';
+  import { CATEGORIES, colorOf, isLake, sizeOf, type Water } from '../../lib/data';
 
   let { items, label }: { items: Water[]; label: string } = $props();
   let box = $state<HTMLDivElement>(), top = $state(0), height = $state(400), at = $state(0), ROW = $state(76);

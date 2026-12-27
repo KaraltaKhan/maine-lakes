@@ -8,7 +8,7 @@
   import { CATEGORIES, isLake, sizeOf, type Index, type Water } from '../lib/data';
   import { CLICKABLE, compose, drawIcon, lakePoints, loadBase, viewFilters, type View } from '../lib/style';
 
-  import Icon from './Icon.svelte';
+  import Icon from './ui/Icon.svelte';
 
   let { children, onclear }: { children?: Snippet; onclear: () => void } = $props();
   let hint = $state.raw<{ x: number; y: number; name: string; sub: string } | null>(null);

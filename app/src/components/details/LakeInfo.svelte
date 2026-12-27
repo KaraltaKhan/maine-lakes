@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { app } from '../lib/app.svelte';
-  import { AS_OF, CATEGORIES, fmt, fmtAcres, midas, type Lake, type LakeDetail } from '../lib/data';
-  import Ext from './Ext.svelte';
-  import Group from './Group.svelte';
-  import Icon from './Icon.svelte';
+  import { app } from '../../lib/app.svelte';
+  import { AS_OF, CATEGORIES, fmt, fmtAcres, midas, type Lake, type LakeDetail } from '../../lib/data';
+  import Ext from '../ui/Ext.svelte';
+  import Group from '../ui/Group.svelte';
+  import Icon from '../ui/Icon.svelte';
   import Regs from './Regs.svelte';
   import SiteRow from './SiteRow.svelte';
-  import Stats from './Stats.svelte';
+  import Stats from '../ui/Stats.svelte';
   import Stocking from './Stocking.svelte';
-  import Tokens from './Tokens.svelte';
-  import Warning from './Warning.svelte';
+  import Tokens from '../ui/Tokens.svelte';
+  import Warning from '../ui/Warning.svelte';
 
   let { w, d }: { w: Lake; d: LakeDetail } = $props();
   const num = (n: number | null, unit: string) => n == null ? 'n/a' : `${fmt(n)} ${unit}`;

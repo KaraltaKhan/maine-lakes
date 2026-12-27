@@ -1,6 +1,6 @@
-# Maine Lakes v2
+# The app
 
-A rewrite of the atlas in TypeScript, Svelte 5, Vite and MapLibre GL. It replaced the original single-file atlas (v1), which is in the git history just before the commit "Replace the original atlas with v2". GitHub Pages serves the built site from the parent folder.
+TypeScript, Svelte 5, Vite and MapLibre GL. The design is the original single-file atlas's, carried over.
 
 Needs Node 22.22.2 or later in the 22 series, 24.15 or later in the 24 series, or 26 and up, and [tippecanoe](https://github.com/felt/tippecanoe) (`brew install tippecanoe`).
 
@@ -8,23 +8,29 @@ Needs Node 22.22.2 or later in the 22 series, 24.15 or later in the 24 series, o
 npm install
 npm run dev      # converts the data, then serves with live reload
 npm run build    # static site in dist/, for any web host
-npm run site     # builds, then copies the site to the parent folder for GitHub Pages
-npm test         # filter, search and address logic
+npm run site     # builds, then copies the site to the top folder for GitHub Pages
+npm test         # logic and component tests
 npm run check    # types
 ```
 
-- `scripts/build-data.mjs` converts the v1 data files in the parent folder into `public/data/`, and stops if it finds duplicate ids, waters outside Maine or unknown rule codes.
-- `src/lib/`: data loading, filters, search, address bar state, map style.
-- `src/components/`: map, side panel, details sheet.
-- `src/atlas.css`: the design. Each water is shown by its own outline and its fishery color, and everything else stays plain. Colors and sizes are CSS variables at the top; the map colors are in `src/lib/style.ts` and `src/lib/data.ts`.
+- `scripts/build-data.mjs`: converts `../source-data/` into `public/data/`, and stops if it finds duplicate ids, waters outside Maine or unknown rule codes.
+- `src/App.svelte`: the page frame: header, search, sidebar and keyboard shortcuts.
+- `src/components/`
+  - `MapView.svelte`, `Dialogs.svelte`, `CookieBar.svelte`: the map with its buttons, the pop-up windows, the cookie choice.
+  - `panels/`: the side panel, water list and filters.
+  - `details/`: the sheet for a chosen lake or river.
+  - `ui/`: small shared pieces.
+- `src/lib/`: app state, data loading, filters, search, address bar, saved preferences, legal text and icons. `style.ts` holds the map's colors and layers.
+- `src/atlas.css`: the page's design. `src/assets/`: fonts, artwork, terrain and town names.
+- Tests sit beside the files they test.
 
-Basemaps come from OpenFreeMap (Field, Street, Dark) and USGS The National Map (Topo, Satellite). Neither needs a key.
+Roads and other background data come from OpenFreeMap, and Satellite imagery from USGS The National Map. Neither needs a key. The terrain is part of the app.
 
 Lake and river outlines are vector tiles in one file, `atlas.pmtiles`, read in small pieces. The web host must support HTTP Range requests, as GitHub Pages and Cloudflare do.
 
 ## Where the data comes from
 
-The data is in the `.js` files in the parent folder.
+The data is in `../source-data/`.
 
 | File | Holds | Generator named in its header |
 | --- | --- | --- |
@@ -36,7 +42,7 @@ The data is in the `.js` files in the parent folder.
 | `streams_shapes.js` | river lines, by stream id | `build_streams.py` |
 | `reg_codes.js` | MDIFW 2026 rule code key | `build_streams.py` |
 
-Neither script nor any spreadsheet is in this project, and `scripts/build-data.mjs` only converts these files. Until the generators are recovered, correct a wrong value in the root data file, even where its header says not to, and check it against the official source.
+Neither script nor any spreadsheet is in this project, and `scripts/build-data.mjs` only converts these files. Until the generators are recovered, correct a wrong value in `source-data/`, even where its header says not to, and check it against the official source.
 
 The notes from the DeLorme printed guide book (each river's `notes`, `season`, `book`, `atlas` and `sections` in `streams_data.js`) are left out of the built data, because their reuse rights are unconfirmed. Species lists, and their citations of the book, are kept. With permission to republish, set `INCLUDE_BOOK = true` in `scripts/build-data.mjs` and rebuild.
 

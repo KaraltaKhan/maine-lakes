@@ -1,4 +1,4 @@
-/* Turns the v1 data files (../*.js) into what the app loads:
+/* Turns the files in source-data/ into what the app loads:
    index.json      small record per water, for search, filters and lists
    detail/*.json   everything else, in shards that load when a water is opened
    atlas.pmtiles   lake and river outlines as vector tiles (needs tippecanoe: brew install tippecanoe)
@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
+const root = fileURLToPath(new URL('../../source-data/', import.meta.url));
 const dest = fileURLToPath(new URL('../public/data/', import.meta.url));
 const out = fileURLToPath(new URL('../public/data.new/', import.meta.url)); /* swapped in only when complete */
 const SHARDS = 53; /* keep in step with src/lib/data.ts; prime, because most MIDAS numbers are even */
@@ -33,7 +33,7 @@ if (!process.argv.includes('--force') && existsSync(done)
 const ctx = vm.createContext({});
 for (const f of SOURCES)
   vm.runInContext(readFileSync(root + f + '.js', 'utf8'), ctx, { filename: f + '.js' });
-const v1 = vm.runInContext('({LAKES,SPN,STAT,COUNTIES,LAKE_REGS,SHAPES,REG_CODES,STREAMS,STREAM_SHAPES})', ctx);
+const source = vm.runInContext('({LAKES,SPN,STAT,COUNTIES,LAKE_REGS,SHAPES,REG_CODES,STREAMS,STREAM_SHAPES})', ctx);
 
 const species = [], speciesAt = new Map();
 const sp = name => {
@@ -163,16 +163,16 @@ const glyph = (id, lines, closed, into = glyphs) => { const g = outline(lines, 6
 const layers = { lakes: [], rivers: [], riverPoints: [], sites: [], dams: [], sections: [], counties: [], countyPoints: [] };
 const lakeShards = Array.from({ length: SHARDS }, () => ({})), riverShards = Array.from({ length: SHARDS }, () => ({}));
 
-const lakes = v1.LAKES.map(l => {
-  const list = l.species.map(([i, s]) => [v1.SPN[i], v1.STAT[s]]);
+const lakes = source.LAKES.map(l => {
+  const list = l.species.map(([i, s]) => [source.SPN[i], source.STAT[s]]);
   const present = list.filter(([, s]) => !s.startsWith('Extirpated'));
   const principal = uniq([...l.principal, ...present.filter(([, s]) => s === 'Principal Fishery').map(([n]) => n)]);
-  const id = String(l.midas), cat = category(l.principal), shape = v1.SHAPES[id];
+  const id = String(l.midas), cat = category(l.principal), shape = source.SHAPES[id];
   if (shape) glyph(id, shape.flat(), true);
   if (shape) layers.lakes.push(from(lakeZoom(l.acres ?? 0), feature({ type: 'MultiPolygon', coordinates: shape.map(p => p.map(r => r.map(lngLat))) }, { id, cat })));
   l.sites.forEach(s => layers.sites.push(point(s.ll, { owner: id, water: l.name, title: s.kind, text: [s.town, s.info].filter(Boolean).join('. ') })));
   const { midas, name, ll, species: _s, rank, cty, soundings, accessTypes, ...rest } = l;
-  lakeShards[l.midas % SHARDS][id] = { ...rest, species: list, regs: v1.LAKE_REGS[id] ?? '', outline: shape && outline(shape.flat(), 1000, 1.2, 3, true) };
+  lakeShards[l.midas % SHARDS][id] = { ...rest, species: list, regs: source.LAKE_REGS[id] ?? '', outline: shape && outline(shape.flat(), 1000, 1.2, 3, true) };
   return {
     id, name: l.name, cty: counties(l.cty), ll: lngLat(l.ll), size: l.acres ?? undefined, cat, depth: l.max ?? undefined,
     sp: uniq(present.map(([n]) => sp(n))), pr: principal.map(sp), stocked: year(l.lastStocked),
@@ -182,9 +182,9 @@ const lakes = v1.LAKES.map(l => {
   };
 }).sort((a, b) => (b.size ?? 0) - (a.size ?? 0) || a.name.localeCompare(b.name));
 
-const rivers = v1.STREAMS.map(s => {
+const rivers = source.STREAMS.map(s => {
   const name = s.name === '<Null>' ? 'Unnamed stream' : s.name;
-  const list = s.species ?? [], line = v1.STREAM_SHAPES[s.id], runs = line ? joined(line) : null, mi = s.mi || 0, o = s.order || 0;
+  const list = s.species ?? [], line = source.STREAM_SHAPES[s.id], runs = line ? joined(line) : null, mi = s.mi || 0, o = s.order || 0;
   const width = mi >= 80 || o >= 6 ? 5 : mi >= 30 || o >= 5 ? 4 : mi >= 10 || o >= 4 ? 3 : mi >= 3 || o >= 3 ? 2.2 : 1.4;
   const props = { id: s.id, name, tier: s.tier ? 1 : 0, mi, width };
   if (runs) glyph(s.id, runs, false, s.tier ? glyphs : quietGlyphs);
@@ -209,8 +209,8 @@ const rivers = v1.STREAMS.map(s => {
 }).sort((a, b) => (b.size ?? 0) - (a.size ?? 0) || a.name.localeCompare(b.name));
 
 const countyBox = {};
-for (const [name, rings] of Object.entries(v1.COUNTIES)) {
-  /* v1 stores either one polygon's rings or several polygons, so look at the nesting */
+for (const [name, rings] of Object.entries(source.COUNTIES)) {
+  /* the source stores either one polygon's rings or several polygons, so look at the nesting */
   const outlines = typeof rings[0][0][0] === 'number' ? rings : rings.flat();
   const b = countyBox[name] = bounds(outlines.flat());
   outlines.forEach(r => layers.counties.push(feature({ type: 'LineString', coordinates: [...r, r[0]].map(lngLat) }, { name })));
@@ -223,11 +223,11 @@ for (const [kind, list] of [['lake', lakes], ['river', rivers]]) {
   if (new Set(list.map(w => w.id)).size !== list.length) problems.push(`duplicate ${kind} ids`);
   for (const w of list) if (!(w.ll[0] > -71.2 && w.ll[0] < -66.8 && w.ll[1] > 42.9 && w.ll[1] < 47.5)) problems.push(`${kind} ${w.id} is outside Maine`);
 }
-for (const w of [...v1.LAKES, ...v1.STREAMS]) for (const c of w.regCodes ?? []) if (!v1.REG_CODES[c]) problems.push(`${w.name}: unknown rule code ${c}`);
+for (const w of [...source.LAKES, ...source.STREAMS]) for (const c of w.regCodes ?? []) if (!source.REG_CODES[c]) problems.push(`${w.name}: unknown rule code ${c}`);
 /* every code that the official wording spells out, as in "S-19 (Daily limit...", must be in the water's list */
-for (const [w, text] of [...v1.LAKES.map(l => [l, v1.LAKE_REGS[l.midas]]), ...v1.STREAMS.map(s => [s, s.regs])])
+for (const [w, text] of [...source.LAKES.map(l => [l, source.LAKE_REGS[l.midas]]), ...source.STREAMS.map(s => [s, s.regs])])
   for (const [, c] of (text ?? '').matchAll(/(?<![\w-])(S-\d+|[A-Z]{1,3})(?= \()/g))
-    if (v1.REG_CODES[c] && !w.regCodes?.includes(c)) problems.push(`${w.name}: rule code ${c} is in the wording but not in the list`);
+    if (source.REG_CODES[c] && !w.regCodes?.includes(c)) problems.push(`${w.name}: rule code ${c} is in the wording but not in the list`);
 const ids = [...lakes, ...rivers].map(w => w.id);
 if (new Set(ids).size !== ids.length) problems.push('a lake and a river share an id');
 for (const r of rivers) if (!/^[A-Za-z]{2}\d+$/.test(r.id)) problems.push(`river id ${r.id} cannot be put in a shard`);
@@ -240,7 +240,7 @@ if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out + 'detail', { recursive: true });
 const write = (file, data) => writeFileSync(out + file, JSON.stringify(data));
-write('index.json', { species, codes: v1.REG_CODES, countyBox, lakes, rivers });
+write('index.json', { species, codes: source.REG_CODES, countyBox, lakes, rivers });
 write('glyphs.json', glyphs);
 write('glyphs-quiet.json', quietGlyphs);
 lakeShards.forEach((d, i) => write(`detail/lake-${i}.json`, d));
@@ -250,10 +250,11 @@ let run;
 try {
   for (const [name, features] of Object.entries(layers))
     writeFileSync(join(TILED.includes(name) ? temp : out, name + '.geojson'), JSON.stringify({ type: 'FeatureCollection', features }));
+  /* it runs inside the output folder because the file records these paths, and it is published */
   /* -r1 and the two no-limit flags keep every water: by default tippecanoe thins out crowded tiles */
-  run = spawnSync('tippecanoe', ['-q', '-f', '-o', out + 'atlas.pmtiles', '-Z5', '-z14', '-r1', '--no-feature-limit', '--no-tile-size-limit',
+  run = spawnSync('tippecanoe', ['-q', '-f', '-o', 'atlas.pmtiles', '-n', 'Maine Lakes', '-N', 'Lake and river outlines', '-Z5', '-z14', '-r1', '--no-feature-limit', '--no-tile-size-limit',
     '--buffer=16', '--simplification=1.5', '--full-detail=13', '--low-detail=12',
-    ...TILED.flatMap(n => ['-L', `${n}:${join(temp, n + '.geojson')}`])], { stdio: 'inherit' });
+    ...TILED.flatMap(n => ['-L', `${n}:${join(temp, n + '.geojson')}`])], { cwd: out, stdio: 'inherit' });
 } finally { rmSync(temp, { recursive: true, force: true }); }
 if (run.error || run.status) {
   rmSync(out, { recursive: true, force: true }); /* the last good data stays */

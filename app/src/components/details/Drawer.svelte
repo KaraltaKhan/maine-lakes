@@ -1,13 +1,13 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { app, type Snap } from '../lib/app.svelte';
-  import { CATEGORIES, colorOf, COUNTIES, isLake, loadDetail, midas, type LakeDetail, type RiverDetail, type Water } from '../lib/data';
-  import Ext from './Ext.svelte';
-  import Icon from './Icon.svelte';
+  import { app, type Snap } from '../../lib/app.svelte';
+  import { CATEGORIES, colorOf, COUNTIES, isLake, loadDetail, midas, type LakeDetail, type RiverDetail, type Water } from '../../lib/data';
+  import Ext from '../ui/Ext.svelte';
+  import Icon from '../ui/Icon.svelte';
   import LakeInfo from './LakeInfo.svelte';
   import RiverInfo from './RiverInfo.svelte';
-  import Warning from './Warning.svelte';
-  import { LAWS_URL } from '../lib/data';
+  import Warning from '../ui/Warning.svelte';
+  import { LAWS_URL } from '../../lib/data';
 
   let { w }: { w: Water } = $props();
   const TABS = ['Overview', 'Regulations', 'Stocking', 'Access'], SNAPS: Snap[] = ['peek', 'half', 'full'];

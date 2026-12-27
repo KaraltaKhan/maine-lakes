@@ -32,7 +32,6 @@ class AppState {
   /* where the map should go next; a new object each time, so the same place can be asked for twice */
   target = $state.raw<{ box: Box; maxZoom: number } | null>(null);
 
-  #read = false;
   #search = $derived(this.index ? buildSearch(this.index) : null);
   #hits = $derived(this.query.trim() && this.#search ? this.#search(this.query) : null);
   matches = $derived(this.index ? select(this.index.lakes, this.index.rivers, this.filters, this.#hits) : { lakes: [], rivers: [] });
@@ -59,7 +58,7 @@ class AppState {
       this.section = mobile.matches ? null : this.section ?? 'explore'; /* never open a panel over the map unasked */
     });
     covering.addEventListener('change', () => { this.covering = covering.matches; });
-    addEventListener('popstate', () => this.#readUrl());
+    addEventListener('popstate', () => this.#travel());
   }
   async load() {
     if (this.#loading || this.index) return;
@@ -67,8 +66,15 @@ class AppState {
     this.failed = false;
     try {
       if (!Object.keys(this.glyphs).length) loadGlyphs().then(g => { this.glyphs = { ...this.glyphs, ...g }; }, e => console.warn(e)); /* the lists work without them */
-      this.index = await loadIndex();
+      const index = await loadIndex();
+      const early = { query: this.query, filters: this.filters }, none = noFilters();
+      this.index = index;
       this.#readUrl();
+      /* what was entered while the data loaded wins over the address */
+      if (early.query) this.query = early.query;
+      const picked = Object.entries(early.filters).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(none[k as keyof Filters]));
+      if (picked.length) this.filters = { ...this.filters, ...Object.fromEntries(picked) };
+      if (early.filters.county && !this.selected) this.setCounty(early.filters.county);
       if (this.selected && !cameraInUrl) this.show(this.selected);
       if (this.query) this.settleList();
     } catch (e) { console.error(e); this.failed = true; }
@@ -84,11 +90,15 @@ class AppState {
     if (!this.index) return;
     const s = fromParams(location.search, this.index.species);
     this.filters = s.filters; this.query = s.query;
-    const before = this.selected;
     this.selected = this.find(s.id);
-    /* Back and Forward bring the map along; the first read is handled by load() */
-    if (this.#read && this.selected && this.selected !== before) this.show(this.selected);
-    this.#read = true;
+  }
+  /* Back and Forward change the water and bring the map along; the search and filters stay as they are */
+  #travel() {
+    if (!this.index) return;
+    const before = this.selected;
+    this.selected = this.find(fromParams(location.search, this.index.species).id);
+    this.writeUrl();
+    if (this.selected && this.selected !== before) this.show(this.selected);
   }
   writeUrl(push = false) {
     if (!this.index) return;

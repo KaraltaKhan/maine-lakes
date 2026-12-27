@@ -12,7 +12,8 @@
   --spot-deep:#B23413; /* the same, dark enough for text */
   --link:#1E56B0;
 
-  /* fishery and map colors; keep in step with src/lib/data.ts and style.ts */
+  /* --river sits behind white text on the details sheet, so it is darker than the map's rivers
+     (river swatches take the map's color from src/lib/style.ts); --dam: keep in step with style.ts */
   --river:#2C6E91;
   --dam:#7A2E4D;
 
@@ -102,7 +103,7 @@ h1,h2,h3,h4,p{margin:0}
 .switch[aria-checked=true] .switch__track::after{background:#fff;transform:translateX(18px)}
 
 .sw{width:14px;height:14px;flex:none;border-radius:3px;background:var(--c)}
-.sw--line{height:4px;border-radius:2px}
+.sw--line{height:4px;border-radius:2px;background:var(--river-line,var(--c))}
 .sw--dot{border-radius:50%}
 .sw--ring{background:#fff;border:3px solid var(--c);border-radius:50%}
 
@@ -231,6 +232,16 @@ h1,h2,h3,h4,p{margin:0}
 .toast .btn{color:#fff}
 .toast .btn:hover{background:rgba(255,255,255,.16)}
 
+/* ---------- privacy and legal ---------- */
+.legal{width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--page);color:var(--ink);overflow:hidden}
+.legal[open]{display:flex;flex-direction:column}
+.legal::backdrop{background:rgba(20,48,59,.45)}
+.legal__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 20px;border-bottom:1px solid var(--line)}
+.legal__body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 20px;overflow-wrap:anywhere}
+.legal__body h3{margin-top:16px;font-size:17px}
+.legal__body p,.legal__body ul{margin:8px 0 0}
+.legal__body a{color:var(--link)}
+
 @media(min-width:1240px){
   .stage:has(.drawer) :is(.maplibregl-ctrl-top-right,.maplibregl-ctrl-bottom-right){right:var(--sheet-w)}
   .stage:has(.drawer) .key{max-width:calc(100% - var(--sheet-w) - 80px)}
@@ -270,5 +281,13 @@ h1,h2,h3,h4,p{margin:0}
   .nav button{flex-direction:row;gap:8px;min-height:44px}
   .panel{height:calc(100% - 62px);margin-left:0;width:min(420px,60%)}
   .maplibregl-ctrl-top-right{display:flex;flex-direction:row-reverse}
+}
+/* fingers at any width, large touchscreens included */
+@media(pointer:coarse){
+  :root{--tap:44px}
+  .linkbtn,.token,.key button,.seg button,.more summary{min-height:44px}
+  .pick select{height:44px}
+  .maplibregl-popup-content{min-height:44px;padding-right:46px}
+  .maplibregl-popup-close-button{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

@@ -1,9 +1,11 @@
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
 export default defineConfig({
   base: './', /* works from any folder, such as GitHub Pages */
   plugins: [svelte()],
+  /* component tests need Svelte's browser build; vite build never sets VITEST */
+  resolve: process.env.VITEST ? { conditions: ['browser', ...defaultClientConditions] } : undefined,
   worker: { format: 'es' },
   build: {
     chunkSizeWarningLimit: 1200, /* MapLibre alone is this big */

@@ -80,7 +80,8 @@ describe('style & helpers', () => {
     expect(f['atlas-lake-fill']).toEqual(['match', ['get', 'id'], ['390', '13'], true, false]);
     expect(JSON.stringify(f['atlas-dot'])).not.toContain('["==",["get","id"],"390"]');
     expect(JSON.stringify(f['atlas-label'])).not.toContain('["==",["get","id"],"390"]');
-    expect(JSON.stringify(f['atlas-sites'])).not.toContain('["==",["get","owner"],"390"]');
+    /* its own launches show at any zoom, unless launches are switched off */
+    expect(f['atlas-sites']).toEqual(['all', true, ['any', ['==', ['get', 'owner'], '390'], expect.anything()]]);
   });
   it('keeps fallback blank style free of remote glyphs URL', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -65,6 +65,8 @@ export async function loadDetail(w: Water): Promise<LakeDetail | RiverDetail> {
 /* when the state data was compiled, and the years it covers */
 export const AS_OF = '2026-12-25';
 export const RULES_YEAR = 2026;
+/* true once the calendar year in Maine is past the one the rules cover */
+export const rulesOutdated = (now = new Date()) => +now.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/New_York' }) > RULES_YEAR;
 export const STOCKING_FROM = 2010;
 export const LAWBOOK_URL = 'https://www1.maine.gov/ifw/docs/25-MDIFW-23-FISHING-LAWBOOK-2026.pdf';
 export const fmtDate = (iso: string | undefined) => {
@@ -88,5 +90,7 @@ export const CATEGORIES: Record<Category, { many: string; one: string; color: st
 };
 export const colorOf = (w: Water) => isLake(w) ? CATEGORIES[w.cat].color : 'var(--river)';
 export const fmt = (n: number) => n.toLocaleString('en-US');
+/* one decimal under 10 acres; a tiny nonzero area never reads as 0.0, and 9.95+ reads as 10 */
+export const fmtAcres = (n: number) => n >= 9.95 ? fmt(Math.round(n)) : n > 0 && n < 0.05 ? '<0.1' : n.toFixed(1);
 export const plural = (n: number, one: string, many = one + 's') => `${fmt(n)} ${n === 1 ? one : many}`;
 export const midas = (id: string) => id.padStart(4, '0');

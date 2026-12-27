@@ -7,6 +7,7 @@
     "data": "node scripts/build-data.mjs",
     "dev": "npm run data && vite",
     "build": "npm run data && vite build",
+    "site": "npm run build && rm -rf ../assets ../data && cp -R dist/. ..",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run"
@@ -15,6 +16,7 @@
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
+    "jsdom": "^31.3.0",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "typescript": "^7.1.2",

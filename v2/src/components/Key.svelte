@@ -1,5 +1,10 @@
-<script lang="ts">
+<script module lang="ts">
   import { app } from '../lib/app.svelte';
+  import { lookFor } from '../lib/style';
+  /* at module level because phones show river swatches without ever mounting the key */
+  $effect.root(() => { $effect(() => document.documentElement.style.setProperty('--river-line', lookFor(app.base).river)); });
+</script>
+<script lang="ts">
   import { CATEGORIES } from '../lib/data';
   import type { Kind } from '../lib/filters';
   const KEY: [Kind, string, string][] = [['cold', 'Coldwater', CATEGORIES.cold.color], ['mixed', 'Mixed', CATEGORIES.mixed.color], ['warm', 'Warmwater', CATEGORIES.warm.color], ['none', 'No principal fishery', CATEGORIES.none.color], ['rivers', 'Rivers', 'var(--river)']];

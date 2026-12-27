@@ -23,7 +23,8 @@
   const detail = $derived.by(() => { tries; return loadDetail(w); });
 
   const sub = $derived.by(() => {
-    const county = w.cty.length ? w.cty.join(' / ') + (w.cty.every(c => COUNTIES.includes(c)) ? (w.cty.length > 1 ? ' Counties' : ' County') : '') : '';
+    const maine = w.cty.filter(c => COUNTIES.includes(c));
+    const county = [maine.length && maine.join(' / ') + (maine.length > 1 ? ' Counties' : ' County'), ...w.cty.filter(c => !COUNTIES.includes(c))].filter(Boolean).join(', ');
     return [isLake(w) ? CATEGORIES[w.cat].one : 'River or stream', county, !isLake(w) && w.approx && 'position approximate'].filter(Boolean).join(', ');
   });
 

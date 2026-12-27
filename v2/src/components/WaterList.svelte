@@ -3,7 +3,7 @@
   import { tick } from 'svelte';
   import { app } from '../lib/app.svelte';
   import Glyph from './Glyph.svelte';
-  import { colorOf, fmt, isLake, type Water } from '../lib/data';
+  import { colorOf, fmtAcres, isLake, type Water } from '../lib/data';
 
   let { items, label }: { items: Water[]; label: string } = $props();
   const ROW = 60;
@@ -25,7 +25,7 @@
     await tick();
     box.querySelector<HTMLElement>(`[data-i="${at}"]`)?.focus({ preventScroll: true });
   }
-  const size = (w: Water) => w.size == null ? '' : isLake(w) ? (w.size < 10 ? w.size.toFixed(1) : fmt(Math.round(w.size))) + ' ac' : w.size + ' mi';
+  const size = (w: Water) => w.size == null ? '' : isLake(w) ? fmtAcres(w.size) + ' ac' : w.size + ' mi';
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->

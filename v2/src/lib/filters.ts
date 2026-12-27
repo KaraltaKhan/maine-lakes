@@ -16,8 +16,8 @@ export const noFilters = (): Filters => ({
   book: false, regs: false, dam: false, allRivers: false, off: [],
 });
 
-const lakeOnly = (f: Filters) => !!(f.heritage || f.minAcres || f.minDepth || f.clean || f.clear || (f.principal && f.species.length));
-const riverOnly = (f: Filters) => f.book || f.regs || f.dam;
+export const lakeOnly = (f: Filters) => !!(f.heritage || f.minAcres || f.minDepth || f.clean || f.clear || (f.principal && f.species.length));
+export const riverOnly = (f: Filters) => f.book || f.regs || f.dam;
 const hasFish = (have: number[], f: Filters) =>
   !f.species.length || (f.all ? f.species.every(s => have.includes(s)) : f.species.some(s => have.includes(s)));
 const shared = (w: Lake | River, f: Filters) =>

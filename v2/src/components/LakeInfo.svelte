@@ -1,6 +1,6 @@
 <script lang="ts">
   import { app, type BaseId } from '../lib/app.svelte';
-  import { AS_OF, fmt, midas, RULES_YEAR, STOCKING_FROM, type Lake, type LakeDetail } from '../lib/data';
+  import { AS_OF, fmt, fmtAcres, midas, RULES_YEAR, STOCKING_FROM, type Lake, type LakeDetail } from '../lib/data';
   import Depth from './Depth.svelte';
   import Regs from './Regs.svelte';
   import Sec from './Sec.svelte';
@@ -24,7 +24,7 @@
   {#if main.length}<p class="big">{main.join(', ')}</p>{/if}
   <p class={{ note: main.length }}>{main.length ? 'Principal fisheries.' : 'No principal fishery is named in the MDIFW data.'}</p>
   {#if others}<Sec title="Also present" text={others} />{:else if !present.length}<p>No species list available.</p>{/if}
-  <Sec title="Fishery details" rows={[['Fish species', present.length || null], ['Type (inferred)', d.fishery], ['Heritage fish', d.heritage], ['No longer present', d.extirpated || gone.join(', ')]]} />
+  <Sec title="Fishery details" rows={[['Fish species', present.length || null], ['Fishery type (inferred)', d.fishery], ['Heritage fish', d.heritage], ['No longer present', d.extirpated || gone.join(', ')]]} />
 </div>
 <div class="part" id="part-access">
   <h3>Access</h3>
@@ -39,7 +39,7 @@
 <div class="part" id="part-water">
   <h3>Water</h3>
   {#if d.max}<Depth {w} max={d.max} mean={d.mean} />{/if}
-  <Sec title="Size" rows={[['Surface area', d.acres == null ? 'n/a' : (d.acres < 10 ? +d.acres.toFixed(2) : fmt(Math.round(d.acres))) + ' acres'], ['Maximum depth', d.max ? null : 'n/a'], ['Elevation', num(d.elev, 'ft')], ['Type', d.type], ['MIDAS number', midas(w.id)], ['Also listed as', w.aka?.join(', ')]]} />
+  <Sec title="Size" rows={[['Surface area', d.acres == null ? 'n/a' : fmtAcres(d.acres) + ' acres'], ['Maximum depth', d.max ? null : 'n/a'], ['Elevation', num(d.elev, 'ft')], ['Water body type', d.type], ['MIDAS number', midas(w.id)], ['Also listed as', w.aka?.join(', ')]]} />
   <Sec title="Quality" rows={[['Clarity and nutrients', d.wq], ['pH', d.ph], ['Water color (SPU)', d.color], ['Alkalinity (mg/L)', d.alk], ['Conductivity (µS/cm)', d.cond]]}>
     {#if d.wq === 'Not assessed'}<p class="note">Not assessed means no monitoring data was matched, not that the water is poor.</p>{/if}
   </Sec>

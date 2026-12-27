@@ -1,9 +1,10 @@
 <script lang="ts">
   import { app, type BaseId } from '../lib/app.svelte';
   import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, plural, type Category } from '../lib/data';
-  import type { Kind } from '../lib/filters';
+  import { lakeOnly, riverOnly, type Kind } from '../lib/filters';
   import { BASES } from '../lib/style';
   import Icon from './Icon.svelte';
+  import Legal from './Legal.svelte';
   import Switch from './Switch.svelte';
   import WaterList from './WaterList.svelte';
 
@@ -16,6 +17,7 @@
   $effect(() => { section; if (bodyEl) bodyEl.scrollTop = 0; });
 
   const counts = $derived(app.counts);
+  const hasBook = $derived(!!app.index?.rivers.some(r => r.book)); /* the build can leave the guide book out */
   /* the main game fish, then anything else reported in several rivers */
   const fish = $derived.by(() => {
     const names = app.index?.species ?? [];
@@ -47,7 +49,7 @@
 {/snippet}
 {#snippet markSwitches()}
   <Switch label="Boat launches" on={app.marks.sites} set={v => app.marks.sites = v} color="var(--ink)" mark="sw--dot" />
-  <Switch label="River sections (book)" on={app.marks.sections} set={v => app.marks.sections = v} color="var(--ink)" mark="sw--ring" />
+  {#if hasBook}<Switch label="River sections (book)" on={app.marks.sections} set={v => app.marks.sections = v} color="var(--ink)" mark="sw--ring" />{/if}
   <Switch label="Dams" on={app.marks.dams} set={v => app.marks.dams = v} color="var(--dam)" mark="sw--dot" />
 {/snippet}
 
@@ -71,15 +73,16 @@
           <Switch label="No invasive plants" on={f.clean} set={v => f.clean = v} />
           <Switch label="Crystal-clear water" on={f.clear} set={v => f.clear = v} />
         </details>
-        <p class="note">{m.lakes.length ? `${fmt(Math.round(m.lakes.reduce((n, l) => n + (l.size ?? 0), 0)))} acres.${deepest ? ` Deepest: ${fmt(deepest)} ft.` : ''}` : app.index ? 'No lakes match. Try another name or reset the filters.' : 'Loading lakes…'}</p>
+        <p class="note">{m.lakes.length ? `${fmt(Math.round(m.lakes.reduce((n, l) => n + (l.size ?? 0), 0)))} acres.${deepest ? ` Deepest: ${fmt(deepest)} ft.` : ''}` : app.index ? riverOnly(f) ? 'A rivers-only filter is on, so no lakes are shown. Remove it to see lakes.' : 'No lakes match. Try another name or reset the filters.' : 'Loading lakes…'}</p>
         <WaterList items={m.lakes} label="Lakes" />
       {:else}
-        <details class="more" open={!!(f.allRivers || f.book || f.regs)}><summary>More river filters<Icon name="down" /></summary>
+        <details class="more" open={!!(f.allRivers || f.book || f.regs || f.dam)}><summary>More river filters<Icon name="down" /></summary>
           <Switch label="Include rivers with no fishing information" on={f.allRivers} set={v => f.allRivers = v} />
-          <Switch label="Has fishing-guide notes (book)" on={f.book} set={v => f.book = v} />
+          {#if hasBook}<Switch label="Has fishing-guide notes (book)" on={f.book} set={v => f.book = v} />{/if}
           <Switch label="Has special regulations" on={f.regs} set={v => f.regs = v} />
+          <Switch label="Has a dam" on={f.dam} set={v => f.dam = v} />
         </details>
-        <p class="note">{m.rivers.length ? `${plural(m.rivers.length, 'river or brook', 'rivers and brooks')}, ${fmt(Math.round(m.rivers.reduce((n, r) => n + (r.size ?? 0), 0)))} mapped miles.` : app.index ? 'No rivers match. Try another name or reset the filters.' : 'Loading rivers…'}</p>
+        <p class="note">{m.rivers.length ? `${plural(m.rivers.length, 'river or brook', 'rivers and brooks')}, ${fmt(Math.round(m.rivers.reduce((n, r) => n + (r.size ?? 0), 0)))} mapped miles.` : app.index ? lakeOnly(f) ? 'A lakes-only filter is on, so no rivers are shown. Remove it to see rivers.' : 'No rivers match. Try another name or reset the filters.' : 'Loading rivers…'}</p>
         <WaterList items={m.rivers} label="Rivers" />
       {/if}
     {:else if section === 'species'}
@@ -101,7 +104,7 @@
         <Switch label="A dam (rivers only)" on={f.dam} set={v => f.dam = v} />
       </div>
       <div class="group"><h3>Mark on the map</h3>{@render markSwitches()}
-        <p class="note">River sections appear from zoom 9, dams from 10 and launches from 11. Zoom in, or select a water to see its own.</p></div>
+        <p class="note">{hasBook ? 'River sections appear from zoom 9, dams from 10' : 'Dams appear from zoom 10'} and launches from 11. Zoom in, or select a water to see its own.</p></div>
       <div class="group"><p class="note">Launches come from state datasets. A water without one may still have private, town or unimproved access.</p></div>
     {:else}
       <div class="group"><h3>Background</h3><div class="seg seg--wrap" style="margin-top:10px">
@@ -112,6 +115,7 @@
         <Switch label="Rivers and streams" color="var(--river)" mark="sw--line" on={!f.off.includes('rivers')} set={v => setOff('rivers', v)} />
         <Switch label="Lake and river names" on={app.marks.labels} set={v => app.marks.labels = v} />{@render markSwitches()}
         <p class="note" style="margin-top:8px">River lines get thicker with size.</p></div>
+      <div class="group"><Legal /></div>
     {/if}
   </div>
   <div class="panel__foot"><button class="btn" disabled={!(section === 'explore' ? m[app.list].length : m.lakes.length + m.rivers.length)} onclick={() => app.zoomToMatches()}>Zoom to matches</button></div>

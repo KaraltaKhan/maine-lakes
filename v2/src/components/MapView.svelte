@@ -11,6 +11,7 @@
   let host: HTMLDivElement;
   let map = $state.raw<GlMap | null>(null);
   let ready = $state(false);
+  let failed = $state(false);
   let popup: Popup | null = null;
   let gone = false;
   let flySeq = 0;
@@ -75,14 +76,15 @@
     gone = false;
     addProtocol('pmtiles', new Protocol().tile);
     setWorkerUrl(new URL(workerUrl, document.baseURI).href);
-    loadBase(app.base).then(({ style, ok }) => {
+    const first = app.base;
+    loadBase(first).then(({ style, ok }) => {
       if (gone) return;
       if (!ok) app.notify('The background map could not load. Lakes, rivers and all the data still work.');
-      shownBase = app.base;
+      shownBase = first; /* if another was picked meanwhile, the effect below loads it */
       const startIndex = untrack(() => app.index);
       populatedIndex = startIndex;
       m = new GlMap({
-        container: host, style: compose(style, app.base, untrack(() => view), startIndex), hash: true, bounds: MAINE, fitBoundsOptions: { padding: padding() },
+        container: host, style: compose(style, first, untrack(() => view), startIndex), hash: true, bounds: MAINE, fitBoundsOptions: { padding: padding() },
         maxBounds: [-76, 39.5, -62.5, 50], minZoom: 5.5, maxZoom: 18, attributionControl: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false,
         canvasContextAttributes: { antialias: false, powerPreference: 'high-performance' },
@@ -136,6 +138,14 @@
       });
       m.on('mouseout', () => { lastQ = null; setHover(app.hovered); });
       map = m;
+    }).catch(e => {
+      if (gone) return;
+      console.error(e);
+      try { m?.remove(); } catch {}
+      m = undefined; /* so that leaving does not remove it again */
+      host.replaceChildren();
+      host.classList.remove('maplibregl-map');
+      failed = true;
     });
     return () => { gone = true; cancelAnimationFrame(frame); popup?.remove(); m?.remove(); removeProtocol('pmtiles'); };
   });
@@ -194,3 +204,11 @@
 </script>
 
 <div id="map" bind:this={host} role="region" aria-label="Map of Maine lakes and rivers"></div>
+{#if failed}
+  <p class="nomap" role="alert">The map could not start in this browser. The lists and details still work.</p>
+{/if}
+
+<style>
+  /* near the top, clear of the search box and the sheet on phones */
+  .nomap{position:absolute;z-index:3;top:80px;left:12px;right:12px;max-width:360px;margin:0 auto;padding:12px 16px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--page);text-align:center}
+</style>

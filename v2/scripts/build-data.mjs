@@ -4,7 +4,8 @@
    atlas.pmtiles   lake and river outlines as vector tiles (needs tippecanoe: brew install tippecanoe)
    *.geojson       the small map layers
    glyphs.json     a tiny outline of every water, for the lists
-   No values are invented or corrected here, except that streams named "<Null>" become "Unnamed stream". */
+   No values are invented or corrected here, except that streams named "<Null>" become "Unnamed stream"
+   and counties written "Name-Canada" become "Name (Canada)", like the rest. */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, renameSync, statSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +17,9 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const dest = fileURLToPath(new URL('../public/data/', import.meta.url));
 const out = fileURLToPath(new URL('../public/data.new/', import.meta.url)); /* swapped in only when complete */
 const SHARDS = 53; /* keep in step with src/lib/data.ts; prime, because most MIDAS numbers are even */
+/* River notes, season, book, atlas and sections are prose from the DeLorme printed fishing guide, whose reuse
+   rights are unconfirmed. Turn this on only with permission to republish them. */
+const INCLUDE_BOOK = false;
 const SOURCES = ['lakes_data', 'lakes_counties', 'lakes_regs', 'lakes_shapes', 'reg_codes', 'streams_data', 'streams_shapes'];
 
 /* nothing to do when the output is newer than everything it is made from (--force to rebuild anyway) */
@@ -37,6 +41,7 @@ const sp = name => {
   return speciesAt.get(name);
 };
 const uniq = a => [...new Set(a)];
+const counties = a => uniq(a.map(c => c.replace(/-Canada$/, ' (Canada)')));
 const lngLat = ([lat, lng]) => [lng, lat];
 const year = d => (d ? +d.slice(0, 4) : undefined);
 const some = a => (a && a.length ? a : undefined);
@@ -169,7 +174,7 @@ const lakes = v1.LAKES.map(l => {
   const { midas, name, ll, species: _s, rank, cty, soundings, accessTypes, ...rest } = l;
   lakeShards[l.midas % SHARDS][id] = { ...rest, species: list, regs: v1.LAKE_REGS[id] ?? '', outline: shape && outline(shape.flat(), 1000, 1.2, 3, true) };
   return {
-    id, name: l.name, cty: l.cty, ll: lngLat(l.ll), size: l.acres ?? undefined, cat, depth: l.max ?? undefined,
+    id, name: l.name, cty: counties(l.cty), ll: lngLat(l.ll), size: l.acres ?? undefined, cat, depth: l.max ?? undefined,
     sp: uniq(present.map(([n]) => sp(n))), pr: principal.map(sp), stocked: year(l.lastStocked),
     launch: l.access === 'Yes' || l.sites.length ? 1 : undefined, inv: l.invStatus ?? undefined,
     clear: /^crystal/i.test(l.wq) ? 1 : undefined, heritage: l.heritage ? 1 : undefined, aka: some(l.aka),
@@ -185,18 +190,20 @@ const rivers = v1.STREAMS.map(s => {
   if (runs) glyph(s.id, runs, false, s.tier ? glyphs : quietGlyphs);
   if (runs) layers.rivers.push(from(riverZoom(s.tier, mi), feature({ type: 'MultiLineString', coordinates: runs.map(p => p.map(lngLat)) }, props)));
   else layers.riverPoints.push(point(s.ll, props));
-  (s.sites ?? []).forEach(x => layers.sites.push(point(x.ll, { owner: s.id, tier: props.tier, water: name, title: x.kind, text: [x.town, x.info].filter(Boolean).join('. ') })));
+  (s.sites ?? []).forEach(x => layers.sites.push(point(x.ll,
+    { owner: s.id, tier: props.tier, water: name, title: x.kind, text: [x.town, x.info].filter(Boolean).join('. ') })));
   (s.dams ?? []).forEach(x => layers.dams.push(point(x.ll, { owner: s.id, tier: props.tier, water: name, title: x.name,
     text: [x.town, x.fishway && 'Fishway: ' + x.fishway, x.breach && 'Breach: ' + x.breach].filter(Boolean).join('. ') })));
-  (s.sections ?? []).forEach(x => layers.sections.push(point(x.ll, { owner: s.id, tier: props.tier, water: x.river, title: x.name,
+  (INCLUDE_BOOK ? s.sections ?? [] : []).forEach(x => layers.sections.push(point(x.ll, { owner: s.id, tier: props.tier, water: x.river, title: x.name,
     text: [`Fishing guide book p. ${x.page}`, x.species, x.season && 'Best: ' + x.season, x.changed].filter(Boolean).join('. ') })));
   const { id, name: _n, cty, ll, mi: _m, tier, approx, protected: _p, conf, ...rest } = s;
+  if (!INCLUDE_BOOK) for (const k of ['notes', 'season', 'book', 'atlas', 'sections']) delete rest[k];
   riverShards[+s.id.slice(2) % SHARDS][id] = { ...rest, outline: runs && outline(runs, 1000, 1.5, 4, false) };
   return {
-    id, name, cty: s.cty ?? [], ll: lngLat(s.ll), size: s.mi, tier: s.tier ? 1 : undefined,
+    id, name, cty: counties(s.cty ?? []), ll: lngLat(s.ll), size: s.mi, tier: s.tier ? 1 : undefined,
     sp: uniq(list.filter(x => x[1] !== 'Historic / protected').map(x => sp(x[0]))), stocked: year(s.lastStocked),
     launch: s.sites?.length ? 1 : undefined, dam: s.dams?.length ? 1 : undefined,
-    book: s.notes || s.season || s.book ? 1 : undefined, regs: s.regCodes?.length || s.regs ? 1 : undefined,
+    book: INCLUDE_BOOK && (s.notes || s.season || s.book) ? 1 : undefined, regs: s.regCodes?.length || s.regs ? 1 : undefined,
     approx: s.approx ? 1 : undefined, box: line ? bounds(line.flat()) : undefined,
   };
 }).sort((a, b) => (b.size ?? 0) - (a.size ?? 0) || a.name.localeCompare(b.name));
@@ -217,6 +224,10 @@ for (const [kind, list] of [['lake', lakes], ['river', rivers]]) {
   for (const w of list) if (!(w.ll[0] > -71.2 && w.ll[0] < -66.8 && w.ll[1] > 42.9 && w.ll[1] < 47.5)) problems.push(`${kind} ${w.id} is outside Maine`);
 }
 for (const w of [...v1.LAKES, ...v1.STREAMS]) for (const c of w.regCodes ?? []) if (!v1.REG_CODES[c]) problems.push(`${w.name}: unknown rule code ${c}`);
+/* every code that the official wording spells out, as in "S-19 (Daily limit...", must be in the water's list */
+for (const [w, text] of [...v1.LAKES.map(l => [l, v1.LAKE_REGS[l.midas]]), ...v1.STREAMS.map(s => [s, s.regs])])
+  for (const [, c] of (text ?? '').matchAll(/(?<![\w-])(S-\d+|[A-Z]{1,3})(?= \()/g))
+    if (v1.REG_CODES[c] && !w.regCodes?.includes(c)) problems.push(`${w.name}: rule code ${c} is in the wording but not in the list`);
 const ids = [...lakes, ...rivers].map(w => w.id);
 if (new Set(ids).size !== ids.length) problems.push('a lake and a river share an id');
 for (const r of rivers) if (!/^[A-Za-z]{2}\d+$/.test(r.id)) problems.push(`river id ${r.id} cannot be put in a shard`);
@@ -237,11 +248,12 @@ riverShards.forEach((d, i) => write(`detail/river-${i}.json`, d));
 const TILED = ['lakes', 'rivers'], temp = mkdtempSync(join(tmpdir(), 'maine-lakes-'));
 let run;
 try {
-for (const [name, features] of Object.entries(layers))
-  writeFileSync(join(TILED.includes(name) ? temp : out, name + '.geojson'), JSON.stringify({ type: 'FeatureCollection', features }));
-/* -r1 and the two no-limit flags keep every water: by default tippecanoe thins out crowded tiles */
-run = spawnSync('tippecanoe', ['-q', '-f', '-o', out + 'atlas.pmtiles', '-Z5', '-z14', '-r1', '--no-feature-limit', '--no-tile-size-limit', '--buffer=16', '--simplification=1.5', '--full-detail=13', '--low-detail=12',
-  ...TILED.flatMap(n => ['-L', `${n}:${join(temp, n + '.geojson')}`])], { stdio: 'inherit' });
+  for (const [name, features] of Object.entries(layers))
+    writeFileSync(join(TILED.includes(name) ? temp : out, name + '.geojson'), JSON.stringify({ type: 'FeatureCollection', features }));
+  /* -r1 and the two no-limit flags keep every water: by default tippecanoe thins out crowded tiles */
+  run = spawnSync('tippecanoe', ['-q', '-f', '-o', out + 'atlas.pmtiles', '-Z5', '-z14', '-r1', '--no-feature-limit', '--no-tile-size-limit',
+    '--buffer=16', '--simplification=1.5', '--full-detail=13', '--low-detail=12',
+    ...TILED.flatMap(n => ['-L', `${n}:${join(temp, n + '.geojson')}`])], { stdio: 'inherit' });
 } finally { rmSync(temp, { recursive: true, force: true }); }
 if (run.error || run.status) {
   rmSync(out, { recursive: true, force: true }); /* the last good data stays */

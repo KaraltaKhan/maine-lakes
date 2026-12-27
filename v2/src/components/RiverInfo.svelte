@@ -12,6 +12,7 @@
   const kept = $derived(names(s => s === PROTECTED));
   const dash = (v: string | number | undefined, unit = '') => v == null || v === '' ? 'n/a' : (typeof v === 'number' ? fmt(v) : v) + unit;
   const reported = $derived(names(s => s !== 'Stocked' && s !== PROTECTED)), stockedFish = $derived(names(s => s === 'Stocked'));
+  const fromBook = $derived(fish.some(x => /DeLorme book/.test(x[2] ?? '')));
   const sectionMeta = (s: NonNullable<RiverDetail['sections']>[number]) =>
     [s.access && 'Access: ' + s.access, s.size && 'Size: ' + s.size, s.wading && 'Wading: ' + s.wading, s.boat && 'Boat: ' + s.boat, s.page && 'Book p. ' + s.page, s.maps && 'Atlas maps ' + s.maps].filter(Boolean).join('. ');
 </script>
@@ -22,6 +23,7 @@
   {:else if !kept}<p>{w.tier ? 'No species list available.' : 'This is a named water on the state map. No fish, stocking or regulation information has been compiled for it yet.'}</p>{/if}
   {#if reported && stockedFish}<Sec title="Stocked" text={stockedFish} />{/if}
   {#if kept}<Sec title="Protected or historic" text="{kept}. Sea-run Atlantic salmon may not be fished for or possessed in Maine. Release any caught at once." />{/if}
+  {#if fromBook}<p class="warn">Some of these fish come from an old printed guide (DeLorme), not a current survey. They may no longer be here.</p>{/if}
   {#if d.season || d.notes || d.book}
     <Sec title="Fishing guide (DeLorme book)" rows={[['Best season', d.season], ['Book reference', d.book], ['Atlas map / grid', d.atlas]]}>
       {#if d.notes}<p>{d.notes}</p>{/if}

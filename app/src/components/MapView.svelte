@@ -5,7 +5,7 @@
   import { Protocol } from 'pmtiles';
   import north from '../assets/north.svg';
   import { app } from '../lib/app.svelte';
-  import { CATEGORIES, dataUrl, isLake, sizeOf, type Index, type Water } from '../lib/data';
+  import { CATEGORIES, atlasUrl, isLake, sizeOf, type Index, type Water } from '../lib/data';
   import { sideways } from '../lib/layout';
   import { CLICKABLE, compose, drawIcon, lakePoints, loadBase, MARK, viewFilters, type Base, type View } from '../lib/style';
 
@@ -134,7 +134,6 @@
     });
     else if (!got.ok) app.notify(failure);
   }
-  const atlasUrl = () => dataUrl('atlas.pmtiles');
   function retryAtlas() {
     atlasDown = false;
     (map?.getSource('atlas') as VectorTileSource | undefined)?.setUrl('pmtiles://' + atlasUrl());

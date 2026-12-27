@@ -49,6 +49,9 @@ export function fetchWithin(url: string, ms: number, init?: RequestInit): Promis
   const limit = AbortSignal.timeout(ms);
   return fetch(url, { ...init, signal: init?.signal ? AbortSignal.any([init.signal, limit]) : limit });
 }
+/* a new address for each release: browsers keep pieces of this file, and old and new ones do not fit together */
+declare const __RELEASE__: string;
+export const atlasUrl = () => dataUrl('atlas.pmtiles') + '?v=' + __RELEASE__;
 async function getJson<T>(file: string, init?: RequestInit, ms = 20000): Promise<T> {
   const r = await fetchWithin(dataUrl(file), ms, init);
   if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);

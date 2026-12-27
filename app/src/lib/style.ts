@@ -6,7 +6,7 @@ import far from '../assets/terrain-7.webp';
 import near from '../assets/terrain-10.webp';
 import mid from '../assets/terrain-9.webp';
 import towns from '../assets/towns.geojson?url';
-import { CATEGORIES, dataUrl, fetchWithin, type Index } from './data';
+import { CATEGORIES, atlasUrl, dataUrl, fetchWithin, type Index } from './data';
 
 const OFM = 'https://tiles.openfreemap.org/';
 const GOLD = '#ffc756', NAVY = '#143c50', PAPER = '#fffefa';
@@ -370,7 +370,7 @@ export function compose(base: StyleSpecification, id: BaseId, v: View, index: In
   const part = (name: string, geometry: Feature['geometry']): Feature => ({ type: 'Feature', properties: { part: name }, geometry });
   const world: Position[] = [[-100, 30], [-40, 30], [-40, 60], [-100, 60], [-100, 30]];
   const sources: Record<string, SourceSpecification> = {
-    atlas: { type: 'vector', url: 'pmtiles://' + dataUrl('atlas.pmtiles'), promoteId: { lakes: 'id', rivers: 'id' } },
+    atlas: { type: 'vector', url: 'pmtiles://' + atlasUrl(), promoteId: { lakes: 'id', rivers: 'id' } },
     [src('maine')]: { type: 'geojson', maxzoom: 12, data: { type: 'FeatureCollection', features: maine ? [
       part('in', { type: 'Polygon', coordinates: maine.rings }), part('out', { type: 'Polygon', coordinates: [world, ...maine.rings] }),
       part('edge', { type: 'MultiLineString', coordinates: maine.rings }), part('border', { type: 'MultiLineString', coordinates: maine.borders }),

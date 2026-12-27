@@ -8,7 +8,7 @@
   const shown = $derived(rows.filter(r => r[1] != null && r[1] !== ''));
 </script>
 {#if shown.length || text || children}
-  <div class="sec"><h3>{title}</h3>
+  <div class="sec"><h4>{title}</h4>
     {#each shown as [k, v, alert]}<div class="kv"><span>{k}</span><span class={{ alert }}>{v}</span></div>{/each}
     {#if text}<p>{text}</p>{/if}
     {@render children?.()}

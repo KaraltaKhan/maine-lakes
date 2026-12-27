@@ -1,44 +1,48 @@
-<script lang="ts" module>
-  export type Tab = 'overview' | 'regulations' | 'stocking' | 'access';
-</script>
 <script lang="ts">
   import { onMount, tick } from 'svelte';
   import { app, type Snap } from '../lib/app.svelte';
-  import { CATEGORIES, COUNTIES, isLake, loadDetail, midas, type LakeDetail, type RiverDetail, type Water } from '../lib/data';
+  import { CATEGORIES, colorOf, COUNTIES, isLake, loadDetail, type LakeDetail, type RiverDetail, type Water } from '../lib/data';
+  import FitName from './FitName.svelte';
   import Icon from './Icon.svelte';
   import LakeInfo from './LakeInfo.svelte';
   import RiverInfo from './RiverInfo.svelte';
+  import Shape from './Shape.svelte';
 
   let { w, stageHeight, height = $bindable() }: { w: Water; stageHeight: number; height: number } = $props();
-  const TABS: [Tab, string][] = [['overview', 'Overview'], ['regulations', 'Regulations'], ['stocking', 'Stocking'], ['access', 'Access']];
+  const PARTS = [['fish', 'Fish'], ['access', 'Access'], ['rules', 'Rules'], ['stocking', 'Stocking'], ['water', 'Water']];
   const SNAPS: Snap[] = ['peek', 'half', 'full'];
-  let tab = $state<Tab>('overview'), tries = $state(0), headHeight = $state(70);
-  let title: HTMLElement, body = $state<HTMLElement>();
+  let tries = $state(0), headHeight = $state(70);
+  let title = $state<HTMLElement>(), body = $state<HTMLElement>();
   let drag = $state.raw<{ y: number; from: number; now: number; moved: boolean } | null>(null);
 
   const heightOf = (s: Snap) => {
     const peek = headHeight + 4;
-    return s === 'peek' ? peek : s === 'half' ? Math.max(peek, Math.min(Math.round(stageHeight * 0.46), 380)) : Math.max(peek, stageHeight - (app.mobile ? 64 : 40));
+    return s === 'peek' ? peek : s === 'half' ? Math.max(peek, Math.min(Math.round(stageHeight * 0.52), 440)) : Math.max(peek, stageHeight - (app.mobile ? 64 : 40));
   };
   $effect.pre(() => { height = drag?.moved ? drag.now : heightOf(app.snap); });
   const detail = $derived.by(() => { tries; return loadDetail(w); });
 
   const sub = $derived.by(() => {
     const county = w.cty.length ? w.cty.join(' / ') + (w.cty.every(c => COUNTIES.includes(c)) ? ' County' : '') : '';
-    return isLake(w)
-      ? `${county}, ${CATEGORIES[w.cat].one.toLowerCase()}, MIDAS ${midas(w.id)}${w.aka ? '. Also listed as ' + w.aka.join(', ') : ''}`
-      : [county, 'river or stream', w.id, w.approx && 'position approximate'].filter(Boolean).join(', ');
+    return [isLake(w) ? CATEGORIES[w.cat].one : 'River or stream', county, !isLake(w) && w.approx && 'position approximate'].filter(Boolean).join(', ');
   });
 
   /* give focus back to where it was when the drawer closes */
-  onMount(() => {
-    const from = document.activeElement as HTMLElement | null;
-    return () => { if (from?.isConnected) from.focus({ preventScroll: true }); };
+  let section: HTMLElement, from: HTMLElement | null = null;
+  onMount(() => () => {
+    /* after the side column stops being inert; a list row that scrolled away hands over to the list */
+    queueMicrotask(() => (from?.isConnected ? from : document.querySelector<HTMLElement>('.vlist [tabindex="0"]') ?? document.getElementById('search'))?.focus({ preventScroll: true }));
+  });
+  $effect.pre(() => {
+    w;
+    const a = document.activeElement as HTMLElement | null;
+    if (a && a !== document.body && !section?.contains(a)) from = a;
   });
   $effect(() => { w; tick().then(() => { title?.focus({ preventScroll: true }); body?.scrollTo(0, 0); }); });
 
+  /* on phones the sheet slides; on wider screens it is a fixed column */
   function pointerdown(e: PointerEvent & { currentTarget: HTMLElement }) {
-    if (e.button || (e.target as HTMLElement).closest('button:not(.grip)')) return;
+    if (!app.mobile || e.button || (e.target as HTMLElement).closest('button:not(.grip)')) return;
     drag = { y: e.clientY, from: height, now: height, moved: false };
     e.currentTarget.setPointerCapture(e.pointerId);
   }
@@ -60,34 +64,32 @@
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); app.snap = app.snap === 'half' ? 'full' : 'half'; }
     else if (by) { e.preventDefault(); app.snap = SNAPS[Math.max(0, Math.min(2, SNAPS.indexOf(app.snap) + by))]; }
   }
-  function tabKey(e: KeyboardEvent) {
-    const i = TABS.findIndex(t => t[0] === tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: 3 }[e.key];
-    if (n == null) return;
-    e.preventDefault(); tab = TABS[(n + 4) % 4][0];
-    document.getElementById('tab-' + tab)?.focus();
-  }
+  const jump = (id: string) => document.getElementById('part-' + id)?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  const shut = $derived(app.mobile && app.snap === 'peek');
 </script>
 
-<section class={['drawer', drag?.moved && 'is-dragging']} aria-labelledby="dName">
+<section bind:this={section} inert={app.mobile && !!app.section} class={['drawer', drag?.moved && 'is-dragging', isLake(w) && w.cat === 'warm' && 'is-bright']} style:--c={colorOf(w)} aria-labelledby="dName">
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="drawer__head" bind:offsetHeight={headHeight} onpointerdown={pointerdown} onpointermove={pointermove} onpointerup={pointerup} onpointercancel={() => drag = null}>
-    <button class="grip" aria-label="Resize details. Use the up and down arrow keys." onkeydown={gripKey}></button>
-    <div class="drawer__title"><h2 id="dName" tabindex="-1" bind:this={title} title={w.name}>{w.name}</h2><p>{sub}</p></div>
-    <button class="btn btn--icon" aria-label={app.snap === 'peek' ? 'Expand details' : 'Collapse details'} onclick={() => app.snap = app.snap === 'peek' ? 'half' : 'peek'}><Icon name="down" flip={app.snap === 'peek'} /></button>
-    <button class="btn btn--icon" aria-label="Close details" onclick={() => app.close()}><Icon name="x" /></button>
-  </div>
-  <div class="tabs" role="tablist" tabindex="-1" aria-label="Water details" inert={app.snap === 'peek'} onkeydown={tabKey}>
-    {#each TABS as [id, name]}<button role="tab" id="tab-{id}" aria-controls="dBody" aria-selected={tab === id} tabindex={tab === id ? 0 : -1} onclick={() => { tab = id; body?.scrollTo(0, 0); }}>{name}</button>{/each}
+    {#if app.mobile}<button class="grip" aria-label="Resize details. Use the up and down arrow keys." onkeydown={gripKey}></button>{/if}
+    <div class="drawer__bar"><p>{sub}</p>
+      {#if app.mobile}<button class="btn btn--icon" aria-label={shut ? 'Expand details' : 'Collapse details'} onclick={() => app.snap = shut ? 'half' : 'peek'}><Icon name="down" flip={shut} /></button>{/if}
+      <button class="btn btn--icon" aria-label="Close details" onclick={() => app.close()}><Icon name="x" /></button></div>
+    <FitName id="dName" name={w.name} bind:el={title} />
   </div>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-  <div class="drawer__body" id="dBody" role="tabpanel" tabindex="0" aria-labelledby="tab-{tab}" bind:this={body} inert={app.snap === 'peek'}>
+  <div class="drawer__body" role="region" tabindex="0" aria-label="Details" bind:this={body} inert={shut}>
     {#await detail}
-      <p class="note">Loading details…</p>
+      <p class="note loading">Loading details…</p>
     {:then d}
-      {#if isLake(w)}<LakeInfo {w} d={d as LakeDetail} {tab} />{:else}<RiverInfo {w} d={d as RiverDetail} {tab} />{/if}
+      {#if d.outline}<Shape o={d.outline} line={!isLake(w)} name={w.name} />{/if}
+      <div class="jump" role="group" aria-label="Jump to">{#each PARTS as [id, name]}<button onclick={() => jump(id)}>{name}</button>{/each}</div>
+      <div class="facts">
+        {#if isLake(w)}<LakeInfo {w} d={d as LakeDetail} />{:else}<RiverInfo {w} d={d as RiverDetail} />{/if}
+      </div>
     {:catch}
-      <p class="warn">The details and rules for this water could not load. Do not take that to mean there are none.</p>
-      <button class="btn" style="margin-top:12px" onclick={() => tries++}>Try again</button>
+      <div class="facts"><p class="warn">The details and rules for this water could not load. Do not take that to mean there are none.</p>
+      <button class="btn" style="margin-top:12px" onclick={() => tries++}>Try again</button></div>
     {/await}
   </div>
 </section>

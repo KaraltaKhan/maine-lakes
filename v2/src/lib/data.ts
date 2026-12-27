@@ -1,5 +1,6 @@
 export type Category = 'cold' | 'warm' | 'mixed' | 'none';
-export type LngLat = [number, number];
+export type LngLat = [number, number]; /* GeoJSON order, used by index.json and the map */
+export type LatLng = [number, number]; /* the other way round, used by the points in detail/*.json */
 export type Box = [number, number, number, number];
 
 interface Base {
@@ -14,9 +15,12 @@ export const isLake = (w: Water): w is Lake => 'cat' in w;
 
 export interface Index { species: string[]; codes: Record<string, string>; countyBox: Record<string, Box>; lakes: Lake[]; rivers: River[] }
 
-export interface Site { ll: [number, number]; kind: string; town: string; info: string }
+export interface Site { ll: LatLng; kind: string; town: string; info: string }
+/* an SVG path on a grid w by h; mi is how many miles its longer side covers */
+export interface Outline { d: string; w: number; h: number; mi: number }
 interface Stocking { stocked?: string[]; lastStocked?: string; totalStocked?: number | null; yearsStocked?: number | null }
 export interface LakeDetail extends Stocking {
+  outline?: Outline;
   acres: number | null; elev: number | null; type: string; max: number | null; mean: number | null;
   species: [string, string][]; principal: string[]; fishery: string; heritage: string | null; extirpated: string | null;
   wq: string; color: number | null; ph: number | null; alk: number | null; cond: number | null;
@@ -24,15 +28,16 @@ export interface LakeDetail extends Stocking {
   access: string; launches: string[]; regCodes: string[]; sites: Site[]; pdf: string; aka: string[]; regs: string;
 }
 export interface RiverDetail extends Stocking {
+  outline?: Outline;
   order?: number; drain?: number; towns?: string; species?: [string, string, string][];
   wq?: string; wqMiles?: string; bkt?: string; salmonShed?: string; salmonHab?: string; smelt?: string;
   regCodes?: string[]; regs?: string; season?: string; notes?: string; book?: string; atlas?: string;
-  sections?: { name: string; ll: [number, number]; species: string; season: string; changed: string }[];
-  dams?: { name: string; town: string; ll: [number, number]; fishway: string; breach: string }[];
+  sections?: { name: string; ll: LatLng; species: string; season: string; changed: string; page: number; maps: string; size: string; access: string; notes: string; wading: string; boat: string }[];
+  dams?: { name: string; town: string; ll: LatLng; fishway: string; breach: string }[];
   sites?: Site[];
 }
 
-const SHARDS = 50; /* keep in step with scripts/build-data.mjs */
+const SHARDS = 53; /* keep in step with scripts/build-data.mjs */
 export const dataUrl = (file: string) => new URL('data/' + file, document.baseURI).href;
 async function getJson<T>(file: string): Promise<T> {
   const r = await fetch(dataUrl(file));
@@ -40,6 +45,8 @@ async function getJson<T>(file: string): Promise<T> {
   return r.json();
 }
 export const loadIndex = () => getJson<Index>('index.json');
+export type Glyphs = Record<string, [w: number, h: number, d: string]>;
+export const loadGlyphs = (file = 'glyphs.json') => getJson<Glyphs>(file);
 
 const shards = new Map<string, Promise<Record<string, unknown>>>();
 export async function loadDetail(w: Water): Promise<LakeDetail | RiverDetail> {
@@ -55,13 +62,24 @@ export async function loadDetail(w: Water): Promise<LakeDetail | RiverDetail> {
   return d as LakeDetail | RiverDetail;
 }
 
+/* when the state data was compiled, and the years it covers */
+export const AS_OF = '2026-12-25';
+export const RULES_YEAR = 2026;
+export const STOCKING_FROM = 2010;
+export const NUMBER_OPTIONS = {
+  stocked: [[2025, 'Since 2025'], [2022, 'Since 2022'], [STOCKING_FROM, `Ever (${STOCKING_FROM}+)`]],
+  minAcres: [[50, '50+ acres'], [100, '100+ acres'], [500, '500+ acres'], [1000, '1,000+ acres'], [5000, '5,000+ acres']],
+  minDepth: [[20, '20+ ft'], [50, '50+ ft'], [100, '100+ ft'], [150, '150+ ft']],
+} satisfies Record<string, [number, string][]>;
+
 export const COUNTIES = ['Androscoggin', 'Aroostook', 'Cumberland', 'Franklin', 'Hancock', 'Kennebec', 'Knox', 'Lincoln', 'Oxford', 'Penobscot', 'Piscataquis', 'Sagadahoc', 'Somerset', 'Waldo', 'Washington', 'York'];
 export const CATEGORIES: Record<Category, { many: string; one: string; color: string }> = {
-  cold: { many: 'Coldwater fisheries', one: 'Coldwater fishery', color: '#327DA0' },
-  warm: { many: 'Warmwater fisheries', one: 'Warmwater fishery', color: '#AE913B' },
-  mixed: { many: 'Mixed fisheries', one: 'Mixed fishery', color: '#24553F' },
-  none: { many: 'No principal fishery', one: 'No principal fishery', color: '#74838A' },
+  cold: { many: 'Coldwater fisheries', one: 'Coldwater fishery', color: '#1E56B0' },
+  warm: { many: 'Warmwater fisheries', one: 'Warmwater fishery', color: '#E3A712' },
+  mixed: { many: 'Mixed fisheries', one: 'Mixed fishery', color: '#1E7A5A' },
+  none: { many: 'No principal fishery', one: 'No principal fishery', color: '#5F6E7C' },
 };
+export const colorOf = (w: Water) => isLake(w) ? CATEGORIES[w.cat].color : 'var(--river)';
 export const fmt = (n: number) => n.toLocaleString('en-US');
 export const plural = (n: number, one: string, many = one + 's') => `${fmt(n)} ${n === 1 ? one : many}`;
 export const midas = (id: string) => id.padStart(4, '0');

@@ -1,4 +1,4 @@
-import { COUNTIES } from './data';
+import { COUNTIES, NUMBER_OPTIONS } from './data';
 import { noFilters, type Filters } from './filters';
 
 export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -14,8 +14,9 @@ export function toParams({ filters: f, query, id }: UrlState, species: string[])
   if (query.trim()) p.set('q', query.trim());
   if (f.species.length) p.set('species', f.species.map(i => slug(species[i])).join('.'));
   if (f.county) p.set('county', slug(f.county));
-  if (f.water !== 'all') p.set('water', f.water);
-  FLAGS.forEach(k => f[k] && p.set(k, '1'));
+  /* a flag that changes nothing stays out of the address */
+  const idle = { all: f.species.length < 2, principal: !f.species.length } as Partial<Record<typeof FLAGS[number], boolean>>;
+  FLAGS.forEach(k => f[k] && !idle[k] && p.set(k, '1'));
   NUMBERS.forEach(k => f[k] && p.set(k, String(f[k])));
   if (f.off.length) p.set('off', f.off.join('.'));
   const s = p.toString();
@@ -27,12 +28,11 @@ export function fromParams(search: string, species: string[]): UrlState {
   const slugs = species.map(slug);
   f.species = [...new Set((p.get('species') ?? '').split('.').map(s => slugs.indexOf(s)).filter(i => i >= 0))];
   f.county = COUNTIES.find(c => slug(c) === p.get('county')) ?? '';
-  const water = p.get('water');
-  if (water === 'lakes' || water === 'rivers') f.water = water;
   FLAGS.forEach(k => { f[k] = p.get(k) === '1'; });
-  NUMBERS.forEach(k => { const n = Number(p.get(k)); if (n > 0 && Number.isFinite(n)) f[k] = n; });
+  NUMBERS.forEach(k => { const n = Number(p.get(k)); if (NUMBER_OPTIONS[k].some(([v]) => v === n)) f[k] = n; });
+  if (!f.species.length) f.principal = false;
   const off = (p.get('off') ?? '').split('.');
   f.off = KINDS.filter(k => off.includes(k));
   const lake = p.get('lake');
-  return { filters: f, query: p.get('q') ?? '', id: lake ? lake.replace(/^0+/, '') : p.get('river') };
+  return { filters: f, query: p.get('q') ?? '', id: (lake ? lake.replace(/^0+/, '') : p.get('river')) || null };
 }

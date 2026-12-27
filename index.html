@@ -14,7 +14,7 @@
 *{box-sizing:border-box}body,h1,h2,h3,h4,p{margin:0}h1,h2,h3,h4{font:650 1.55rem/1.14 var(--display),Georgia,serif;letter-spacing:-.025em}p{line-height:1.5}button,select,input,a{font:inherit;color:inherit}button,select,input{border:0;background:none;padding:0;margin:0}button,a,select,input[type=checkbox],input[type=radio]{cursor:pointer}button,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:550;text-decoration:none;touch-action:manipulation}button{transition:background .14s,color .14s,border-color .14s}button:disabled{cursor:default;opacity:.45}button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #d6921c;outline-offset:-3px}svg.icon{width:var(--s,20px);height:var(--s,20px);flex-shrink:0;vertical-align:middle}svg{display:block}button>svg,button>span,i{pointer-events:none}small{font-size:.82rem}hr{width:100%;border:none;border-top:1px solid var(--rule);margin:0}b,strong{font-weight:620}a:hover{text-decoration:underline}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body,#app{height:100vh;height:100dvh;overflow:hidden;overscroll-behavior:none}#app{display:flex;flex-direction:column;position:relative}
 .bar{position:relative;z-index:13;display:flex;align-items:center;gap:14px;flex:none;height:var(--bar);color:#fffefa;background:var(--navy);padding:0 25px 0 20px}
-.brand{flex:0 0 clamp(252px,21vw,330px);gap:13px;justify-content:flex-start;text-align:left;height:100%}.brand span{display:block;font:400 1.79rem/.98 var(--display),Georgia,serif;letter-spacing:-.035em}.brand small{text-transform:uppercase;font:550 .75rem/1.08 var(--ui),Arial,sans-serif;display:block;letter-spacing:.24em;margin:7px 0 0 1px;color:#f4deb1}.brand img{height:52px;width:52px}
+.brand{flex:0 0 clamp(252px,21vw,330px);gap:13px;justify-content:flex-start;text-align:left;height:100%}.brand span{display:block;font:400 1.79rem/.98 var(--display),Georgia,serif;letter-spacing:-.035em}.brand small{text-transform:uppercase;font:550 .64rem/1.08 var(--ui),Arial,sans-serif;display:block;letter-spacing:.24em;margin:7px 0 0 1px;color:#f4deb1}.brand img{height:52px;width:52px}
 .find{position:relative;flex:1 1 44vw;max-width:600px;min-width:0}.search{background:var(--white);height:44px;display:flex;align-items:center;padding:0 13px 0 15px;gap:11px;border-radius:var(--radius);color:#345667}.search:focus-within{box-shadow:0 0 0 3px #edbc62}.search input{width:0;flex:1;color:var(--ink);font-size:1rem;outline:none}.search input::placeholder{color:#5c707b;opacity:1}input[type=search]::-webkit-search-cancel-button{display:none}.search button{width:40px;height:42px;margin-right:-10px}.search kbd{color:#576f7b;border:1px solid #ccd4d6;border-radius:4px;background:#f5f6f3;font:500 .9rem var(--ui);width:23px;line-height:23px;text-align:center}
 .bar>:is(button:not(.brand),a){height:44px;white-space:nowrap;font-size:.97rem;border-radius:var(--radius);padding:0 9px}.bar>:is(button:not(.brand),a):hover,.headfilter[aria-expanded=true]{background:#ffffff24;text-decoration:none}.bar .headfilter{border:1px solid #ffffff70;padding-inline:15px!important;background:#ffffff0c}.headfilter b{font-size:.8rem;min-width:21px;line-height:21px;border-radius:20px;background:#edc271;color:#16374b}.space{flex:1 1 2px}.share{position:relative}.share:before{content:"";display:block;position:absolute;left:-8px;height:22px;width:1px;background:#ffffff43}
 #suggestions,#filterpanel,#popup,#hint,dialog{box-shadow:0 8px 28px #102e4226,0 1px 4px #18394624;background:var(--white);color:var(--ink);border:1px solid #2c485623;border-radius:8px}#suggestions{position:absolute;top:calc(100% + 9px);left:0;right:0;overflow:auto;max-height:min(65vh,560px);z-index:20}#suggestions button{width:100%;padding:12px 15px;justify-content:flex-start;border-bottom:1px solid var(--rule);font-size:.94rem;text-align:left}#suggestions button>span:last-child{margin-left:auto;color:var(--muted);font-size:.83rem;text-align:right}#suggestions button:hover,#suggestions [aria-selected=true]{background:#e8f1f3}
@@ -40,12 +40,12 @@ body.full .bar,body.full #panel,body.full nav,body.full #collapse{display:none}
 #drawer[data-height="0"]{height:auto}#drawer[data-height="2"]{height:91%}.dh{position:relative;touch-action:none;flex:none;cursor:ns-resize;user-select:none}.handle{display:flex;width:100%;height:21px;cursor:ns-resize}.handle span,.grip:before{width:52px;height:5px;border-radius:5px;background:#b9c6c5;content:""}.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:4px calc(var(--pad) - 7px) 11px var(--pad)}.dhead h2{font-size:1.85rem;line-height:1.15;overflow-wrap:anywhere}.dhead p{margin-top:6px;font-size:.9rem;line-height:1.45;color:var(--muted)}.dhead .dot{margin-right:6px}.dactions{display:flex}
 .dtabs{display:flex;gap:26px;padding:0 var(--pad);border-bottom:1px solid var(--rule);flex:none}.dtabs button{height:44px;color:#596f79;font-size:.97rem;border-bottom:3px solid transparent}.dtabs button:hover{color:var(--blue)}.dtabs [aria-selected=true]{color:var(--blue);font-weight:630;border-color:var(--blue)}.drawerbody{padding:20px var(--pad) 35px}.stats{display:flex;flex-wrap:wrap;margin:0;gap:13px 0;line-height:1.3}.stats>div{flex:1;padding:0 18px;border-left:1px solid var(--rule);min-width:105px}.stats>div:first-child{padding-left:0;border:none}.stats dt{font-size:.86rem;color:var(--muted);margin-bottom:4px}.stats dd{font-size:1.28rem;font-weight:610;margin:0}.detailgrid{display:grid;grid-template-columns:1fr 1fr;gap:38px;margin-top:20px;border-top:1px solid var(--rule);padding-top:20px}.detailgroup{margin-bottom:20px}.detailgroup h3{font-size:1.23rem;margin-bottom:10px}.detailgroup p,.alias,.warning p, .last{margin-bottom:10px}.detailgroup p,.warning p{max-width:78ch}.detailgroup p.sub,.drawerbody .sub{font-size:.875rem}.tokens,.actions,.heritage{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:8px}.tokens span,.heritage{font-weight:530;border-radius:5px;background:#e6f0f2;color:#27566e;padding:6px 9px;font-size:.88rem}.heritage{background:#e6f0e6;color:var(--green);width:fit-content}.profile{position:relative;margin-bottom:5px}.profile svg{width:100%;height:65px}.profile b{font-size:.8rem;position:absolute;bottom:3px;right:0}.detailgroup .stats dd{font-size:1rem}.warning{display:flex;gap:12px;align-items:flex-start;background:#fff3d9;padding:14px 17px;border:1px solid #dcba75;border-left:5px solid #b16b19;margin-bottom:18px;border-radius:5px;color:#603e12}.warning p{font-size:.94rem;margin-top:3px}.warning a{text-decoration:underline}.last{margin-top:15px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:12px 7px;border-bottom:1px solid var(--rule);font-size:.94rem}th{font-weight:550;background:#eef2ef;font-size:.88rem}td:nth-child(n+3),th:nth-child(n+3){text-align:right}.landing{border-bottom:1px solid var(--rule);padding-top:12px;margin-bottom:8px}.landing p{margin:5px 0}.landing .inline small{color:var(--muted)}.quickbase{margin-bottom:18px}
 #map:has(#drawer:not([hidden])) :is(#legend,.scale,#collapse,.credits){display:none}#map:has(#drawer:not([hidden])) .tools{top:14px}#map:has(#drawer:not([hidden])) .north{display:none}#map:has(#drawer:not([hidden])) #maptop{display:none}#map:has(#drawer[data-height="2"]:not([hidden])) .tools{display:none}.panelhead h1{font-size:1.72rem;letter-spacing:-.027em}.panelhead{background-size:90% 100%}.brand span{letter-spacing:-.029em}
-@media(min-width:1025px) and (max-width:1260px){:root{--space:17px;--rail:84px}.bar{padding:0 15px;gap:10px}.brand{flex-basis:226px;gap:9px}.brand span{font-size:1.62rem}.brand img{width:45px;height:45px}.brand small{font-size:.69rem}.bar .headfilter{padding-inline:12px!important}.share span{display:none}.row{gap:11px}.share:before{left:-5px}.space{display:none}.row>.icon{display:none}.panelhead h1{font-size:1.58rem}.row .shape{width:42px}.summary{letter-spacing:-.01em}}
+@media(min-width:1025px) and (max-width:1260px){:root{--space:17px;--rail:84px}.bar{padding:0 15px;gap:10px}.brand{flex-basis:226px;gap:9px}.brand span{font-size:1.62rem}.brand img{width:45px;height:45px}.brand small{font-size:.59rem}.bar .headfilter{padding-inline:12px!important}.share span{display:none}.row{gap:11px}.share:before{left:-5px}.space{display:none}.row>.icon{display:none}.panelhead h1{font-size:1.58rem}.row .shape{width:42px}.summary{letter-spacing:-.01em}}
 @media(min-width:1025px) and (max-width:1120px){.reset span{display:none}}
 @media(max-height:760px) and (min-width:1025px){:root{--bar:68px}.panelhead{height:76px}.explorebar{padding-top:13px}.row{min-height:68px;padding-top:9px;padding-bottom:9px}}
 @media(max-width:1024px){
  :root{--bar:116px;--space:20px;--rail:calc(78px + env(safe-area-inset-bottom));--peek:75px}
- .bar{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:60px 44px;gap:0 9px;padding:0 14px 12px}.brand{grid-column:1;grid-row:1;gap:9px;width:fit-content}.brand img{width:39px;height:39px}.brand span{font-size:1.42rem}.brand small{font-size:.6rem;margin:4px 0 0;letter-spacing:.25em}.bar .law{grid-column:2;grid-row:1;padding:0!important;font-size:.85rem;gap:6px}.law svg{--s:17px}.law svg:last-child{display:none}.share{grid-column:3;grid-row:1;padding:0!important;margin-right:-4px}.share:before,.share span,.reset span,.search kbd,.space{display:none}.find{max-width:none;grid-column:1;grid-row:2;position:static}.search{padding:0 10px;gap:7px;height:44px}.search svg{--s:18px}.bar .headfilter{grid-column:2;grid-row:2;gap:6px;padding-inline:10px!important;font-size:.89rem}.bar .reset{grid-column:3;grid-row:2;margin:0 -4px 0 0;width:40px}.reset svg,.headfilter svg{--s:18px}#suggestions{left:10px;right:10px;top:calc(100% - 6px)}
+ .bar{display:grid;grid-template-columns:1fr auto auto;grid-template-rows:60px 44px;gap:0 9px;padding:0 14px 12px}.brand{grid-column:1;grid-row:1;gap:9px;width:fit-content}.brand img{width:39px;height:39px}.brand span{font-size:1.42rem}.brand small{font-size:.52rem;margin:4px 0 0;letter-spacing:.25em}.bar .law{grid-column:2;grid-row:1;padding:0!important;font-size:.85rem;gap:6px}.law svg{--s:17px}.law svg:last-child{display:none}.share{grid-column:3;grid-row:1;padding:0!important;margin-right:-4px}.share:before,.share span,.reset span,.search kbd,.space{display:none}.find{max-width:none;grid-column:1;grid-row:2;position:static}.search{padding:0 10px;gap:7px;height:44px}.search svg{--s:18px}.bar .headfilter{grid-column:2;grid-row:2;gap:6px;padding-inline:10px!important;font-size:.89rem}.bar .reset{grid-column:3;grid-row:2;margin:0 -4px 0 0;width:40px}.reset svg,.headfilter svg{--s:18px}#suggestions{left:10px;right:10px;top:calc(100% - 6px)}
  main{padding-bottom:var(--rail);flex-direction:column}nav{position:absolute;bottom:0;height:var(--rail);width:100%;flex-direction:row;gap:7px;align-items:flex-start;padding:7px 10px calc(7px + env(safe-area-inset-bottom))}nav button{height:100%;min-height:0;font-size:.8rem;gap:5px}nav .navtab svg{--s:23px}.about,#collapse,#hint{display:none!important}
  #peek{order:3;position:relative;display:flex;flex:none;height:var(--peek);text-align:left;justify-content:flex-start;background:var(--paper) url(data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNDAwIDEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIj4KPGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJmYWRlIj48c3RvcCBzdG9wLWNvbG9yPSIjZmFmOWYzIi8+PHN0b3Agb2Zmc2V0PSIuMzEiIHN0b3AtY29sb3I9IiNmYWY5ZjMiIHN0b3Atb3BhY2l0eT0iLjk5Ii8+PHN0b3Agb2Zmc2V0PSIuNjUiIHN0b3AtY29sb3I9IiNmYWY5ZjMiIHN0b3Atb3BhY2l0eT0iMCIvPjwvbGluZWFyR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0ibGFrZSIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIHN0b3AtY29sb3I9IiNkY2U2ZGQiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5YmI5YmMiLz48L2xpbmVhckdyYWRpZW50Pgo8cGF0aCBpZD0icCIgZD0iTTAgMGwtMiAxMCAxLTEtMyA2IDItMS0zIDYgMi0xLTQgOCA0LTItNSA5IDQtMi02IDkgNC0xLTYgOCA1LTEtNSA2IDYtMS03IDggOC0yLTIgMyA2LTJ2OGgydi05bDYgMy0yLTQgNyAyLTUtNiA2IDEtNy04IDUgMi02LTkgNSAyLTYtMTAgNCAyLTYtMTAgMyAyLTQtNyAzIDEtNC02IDIgMS0zLTYgMSAxWiIvPgo8L2RlZnM+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMTAwIiBmaWxsPSIjZmFmOWYzIi8+CjxjaXJjbGUgY3g9IjMxMCIgY3k9IjM0IiByPSIxNiIgZmlsbD0iI2U1YjY1NyIvPgo8cGF0aCBkPSJNMTQ0IDcwTDE4MiA0OCAyMDEgNDggMjE0IDQxIDIyMCA0NCAyMzkgMzIgMjQzIDMzIDI1MCAyOSAyNTcgMzIgMjY1IDM2IDI3MCAzNiAyODkgNDkgMzAyIDQzIDMxMiA0NSAzMjIgNDEgMzMwIDQzIDM0OCAzMCAzNjMgMjQgNDAwIDM4VjgwSDE0NCIgZmlsbD0iI2NhZGFkMiIvPgo8cGF0aCBkPSJtMTIwIDc0IDY0LTI0IDI3IDUgMzAtMTAgNCAxIDI2IDEyIDE4LTYgOS0xIDYtMiA0IDEgMTItNCA2IDIgOS0xIDM1LTEwIDMwIDh2MzJaIiBmaWxsPSIjOTJiNGIxIi8+CjxwYXRoIGQ9Ik0xMDAgNzlsNDAtMTcgNDMgMyA0MS05IDQ0IDggMTctMSAyMCAyIDMwLTkgNjUtOXYzNVoiIGZpbGw9IiM2NDhlOGMiLz4KPHBhdGggZD0iTTEzMCA3M2gyNzB2MjdIMTMweiIgZmlsbD0idXJsKCNsYWtlKSIvPgo8cGF0aCBmaWxsPSIjZjhmN2VkIiBkPSJNMTczIDczaDE3MmwtNDMgMS0yMCAyIDEzIDEtNjIgMiAyMSAyLTQ2IDEgMTYgMmgtNTV6bTYxIDE4IDQwLTItMyAyem0zMC05IDMyLTItOCAyem0tMTMgNCAzMy0xLTIgMXptMzUgOSAyOC0yLTMgMnoiLz4KPGcgZmlsbD0iIzM5NmI2NyI+PHBhdGggZD0iTTQwMCA1MHEtMzIgMTAtNTUgMTJsLTQwIDYtMTUgNC0xNSAxaDEyNXoiLz4KPHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjk0IDY1KSBzY2FsZSgwLjEpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjk1LjE1IDYyLjMwNTU4NzA0NTU3NjMxKSBzY2FsZSgwLjEyOTI2Mjk1MjgwNzA3MDI2KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI5Ni4zIDYxLjkzMjEwNzcxOTUyMjk1KSBzY2FsZSgwLjA1NTUzODU3NjkxNTgyMTIyNCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTcuNDUgNjQuMDY2NjM5OTc1ODIwNCkgc2NhbGUoMC4xMzgyOTA2NTg2MDQwMzUzMykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTguNiA2Ni41OTA0MDc0ODU5MjM3OCkgc2NhbGUoMC4wODYyODM1MjIwNTA0MDAyNSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyOTkuNzUgNjcuMDI2NzcyODIzOTg5NDIpIHNjYWxlKDAuMDgyNTQ5ODI2NDA2NTc1NjQpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzAwLjkgNjQuODE4MjQ2NDk0NTk2NzgpIHNjYWxlKDAuMTQwMjI5ODQ5ODYyMDI1MSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDIuMDUgNjEuODM5MDQwMjAzODQzNjQpIHNjYWxlKDAuMDU2MzI1OTEyMjQwODEzMTk1KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwMy4yIDYwLjY3MTkyNTI2MDEyOTg1KSBzY2FsZSgwLjEyNjEyNzUwMzI4OTU1NDEzKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwNC4zNSA2Mi4yMzM2NDQ1NDQyNzQ3Mykgc2NhbGUoMC4xMDM5NzY1OTA4NzQ2ODAwNykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDUuNSA2NC45MzIwNjMzMzI2NjgxMSkgc2NhbGUoMC4wNjc4MzA1NjA2NjY2ODc2KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwNi42NSA2Ni4xMjk5NzA2MTk2NTIxMSkgc2NhbGUoMC4xNDQ5MDA4Nzc1NzUyNDUwOSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMDcuOCA2NC41Njk3MTg3NTQwMDEzKSBzY2FsZSgwLjA2Mzk0ODEzMTM5MTk3NzY0KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMwOC45NSA2MS41Mjk0OTg4ODk1MjAwODUpIHNjYWxlKDAuMTA5ODc1NDYwMDU5NzMyODcpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzEwLjEgNTkuNjQ4MTc3OTMyOTE1Mzk1KSBzY2FsZSgwLjEyMTA0NzMzMzMyNTQyNDE1KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxMS4yNSA2MC40OTkxMzY0Nzk1Mjg2NSkgc2NhbGUoMC4wNTgxNDU3MzA0ODk3OTYzNikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMTIuNCA2My4xNDM3MDk5NDk5OTUyKSBzY2FsZSgwLjE0MjU0NTAzMTk3MTQ1MDI3KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxMy41NSA2NC45OTQxOTI0NzU2Mzg2Nykgc2NhbGUoMC4wNzcyMTIzNzY0MjgzOTc5MSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMTQuNyA2NC4xOTI5NjE3NDAzMTUwMykgc2NhbGUoMC4wOTIwNzc5MzI0MDg3OTU1KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxNS44NSA2MS4zMjAzNjgzNzEwMTExNCkgc2NhbGUoMC4xMzQ4MjQyMjE1NTkzNzk0MykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMTcgNTguODYxMTY0MjQ3ODE3MTE1KSBzY2FsZSgwLjA1NTAxMDk4NzIwNDQ0ODI4KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMxOC4xNSA1OC45MjAwMzMwODQzOTE4NCkgc2NhbGUoMC4xMzM1MzA5OTY5MDUwODM1OCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMTkuMyA2MS4yODY1NTM5Mjc4NzEyMikgc2NhbGUoMC4wOTQwNDI4MjY2ODU3NTQ2NykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMjAuNDUgNjMuNjI4NjYxMjEyNTI1NTE1KSBzY2FsZSgwLjA3NTUyMDE4ODIxODE5MTA1KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyMS42IDYzLjYzNjczNTA4NjAxOTg3NSkgc2NhbGUoMC4xNDMxNTEyMDc1NTM2NDM4KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyMi43NSA2MS4xNDcwNTUyNTAyOTMzMikgc2NhbGUoMC4wNTg5MTY5MTAxNzQyNzgwNDYpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzIzLjkgNTguMjkyMzI0NjQ4NTYxMTkpIHNjYWxlKDAuMTE5MjY5NDQ1OTczMzQ0NTkpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzI1LjA1IDU3LjU0MDg3MjIxNDc4NjQ5KSBzY2FsZSgwLjExMTgwNTU1OTQzODg1MDA0KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyNi4yIDU5LjQyNzI4MjYzNTA3NjM5KSBzY2FsZSgwLjA2Mjc5MzQ3MjQwNjE5Mzk2KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyNy4zNSA2Mi4wNjA5MDE2NTI2Mzg5KSBzY2FsZSgwLjE0NDcyNTEzOTE0NjA3NTMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzI4LjUgNjIuODY0MDk0ODcyMjc4NTg1KSBzY2FsZSgwLjA2OTI1MjIzMjM3MzQwMTQ1KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMyOS42NSA2MC45NDIxMTI5MzU5NjkxOSkgc2NhbGUoMC4xMDE5OTIyNzU2ODA1NjIxKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMC44IDU3LjkwNTcxOTk1NjI3NDkzKSBzY2FsZSgwLjEyNzcyMDc1MjExOTM4NzM1KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzMS45NSA1Ni4zOTAyNjQ0MTk2NzgxOTYpIHNjYWxlKDAuMDU1ODg5NDgzNjc4NTI5NjcpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMzLjEgNTcuNjMyNzUxOTQxNjM5OTI0KSBzY2FsZSgwLjEzOTI5OTcwMDAzOTM3ODIpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzM0LjI1IDYwLjMzNDU0ODAwODQ4ODQ1KSBzY2FsZSgwLjA4NDM5OTUwMjEyMzY4NDQ0KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzNS40IDYxLjg1NTMzNjU2MDMyOTM1KSBzY2FsZSgwLjA4NDQwMzMxOTMwMzA1NTExKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDMzNi41NSA2MC42NDA2MTQ0MDAwNzEpIHNjYWxlKDAuMTM5Mjk3NzE3NDg4NjkwNjMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzM3LjcgNTcuNjUwODk0MjYzODcxODQpIHNjYWxlKDAuMDU1ODg4Njc4NzM4NzQ2OTIpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzM4Ljg1IDU1LjQ3ODYxMzg0MTE0NzczNCkgc2NhbGUoMC4xMjc3MjM5NTc2NzYxMjE5NikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNDAgNTUuOTY0NjYwNTE4NTYxOTU2KSBzY2FsZSgwLjEwMTk4ODIxMDE3NDkzNDMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQxLjE1IDU4LjUwNTg2ODAwNjQxNDEyNikgc2NhbGUoMC4wNjkyNTUyMDM4NDc2MzcwMykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNDIuMyA2MC42MDk1NjQ2NDM3NDY5KSBzY2FsZSgwLjE0NDcyNDY4OTg2NTU4MjgyKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0My40NSA2MC4xODUzMjQyMjc4ODU3OSkgc2NhbGUoMC4wNjI3OTExODM1NTc4Nzc2MykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNDQuNiA1Ny40NjY4OTQyMjQ2ODM3NTYpIHNjYWxlKDAuMTExODA5NDg2MzQwMTQzMDgpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQ1Ljc1IDU0Ljc5NzI4OTQyNjM5NzY1KSBzY2FsZSgwLjExOTI2NTc2ODM4Mjc2NjI5KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0Ni45IDU0LjQ3NDYzNDk1NzA1MzU3NCkgc2NhbGUoMC4wNTg5MTg1NzA5MTUyMDY1NzQpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQ4LjA1IDU2LjYzOTI4MDYzMTc2NDMzKSBzY2FsZSgwLjE0MzE1MjM2MTg1NDYwMjUzKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM0OS4yIDU5LjE0NDc2Mzk4Mzk3MSkgc2NhbGUoMC4wNzU1MTY3NzM2NjAyOTAyMikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTAuMzUgNTkuNTMxMjU3OTU4Mjc4NDIpIHNjYWxlKDAuMDk0MDQ2ODYwMzgxNTI1OTYpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzUxLjUgNTcuMjg3MTI0NTYxMTExNzkpIHNjYWxlKDAuMTMzNTI4MjgyNzYzMTQxMikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTIuNjUgNTQuMzE5MzEyNDcyNDY5ODc1KSBzY2FsZSgwLjA1NTAxMTA3NzMxMDMzMTgpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzUzLjggNTMuMjAwMTE3MjIzODc4NTQpIHNjYWxlKDAuMTM0ODI2Nzk4Nzk2NjIwNjMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzU0Ljk1IDU0LjgwMjIyNDU0OTQ1NDUpIHNjYWxlKDAuMDkyMDczOTI2NTEwOTUwNTYpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzU2LjEgNTcuNDk2MzY3MTQ2NTU0ODQ2KSBzY2FsZSgwLjA3NzIxNTg4NTY1NTUwMjYxKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1Ny4yNSA1OC42NDkyNjU1MjAwNzU4Nikgc2NhbGUoMC4xNDI1NDM3MDYwMzQ0NjUzNykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTguNCA1Ny4wNDQ2NTMwMDYyNjA3Mykgc2NhbGUoMC4wNTgxNDQyMzU4NTkyOTI5MykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTkuNTUgNTQuMDAxNTA1NzM0MjU2NTI2KSBzY2FsZSgwLjEyMTA1MDkzMDE2Nzg2NDMzKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2MC43IDUyLjE2MTM4MjA1NTc0NjM5KSBzY2FsZSgwLjEwOTg3MTQ4OTczNDc4Mzc2KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM2MS44NSA1My4wNTk3ODU5Nzg1ODI1OCkgc2NhbGUoMC4wNjM5NTA1NjY5NjUyODUzNSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNjMgNTUuNzE0NDMxODYzMzA2NjUpIHNjYWxlKDAuMTQ0OTAxMTQ3MzQ4OTg4NjgpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzY0LjE1IDU3LjUyODM1MzMxMDAyNTE3NCkgc2NhbGUoMC4wNjc4Mjc3MTUyMDU2NzU0NikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNjUuMyA1Ni42Nzc1NDIwODk5NDc2Nykgc2NhbGUoMC4xMDM5ODA2NDQ0MjU2MTEzNSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNjYuNDUgNTMuNzg3OTMyODk5MDkxNTgpIHNjYWxlKDAuMTI2MTI0MTg5ODgzMjcyOTgpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzY3LjYgNTEuMzU5OTIxODg1NDA5NjI2KSBzY2FsZSgwLjA1NjMyNjg5Mjk5OTI4NjI5NikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNjguNzUgNTEuNDY5NTEzOTYxNTI5NjkpIHNjYWxlKDAuMTQwMjMxNjczMTI3NTkxMzgpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzY5LjkgNTMuODU5NjUzNDYyMDcxOTA0KSBzY2FsZSgwLjA4MjU0NjA3NTQyMjQ3NzI5KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM3MS4wNSA1Ni4xNzY1NTk5MzY5MjU5Nykgc2NhbGUoMC4wODYyODczOTc5MzkzOTU2NikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzIuMiA1Ni4xMzM3ODMwNDIwNjc4Nykgc2NhbGUoMC4xMzgyODg1MjA2NTYwOTA4NykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzMuMzUgNTMuNjE0MzU0NDQxMzQ5NTU1KSBzY2FsZSgwLjA1NTUzNzk0OTM3MzI0OTI1NCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzQuNSA1MC43NzgzMjc5NTUzMjYzMykgc2NhbGUoMC4xMjkyNjYwNDQyMjgwMjgxOCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzUuNjUgNTAuMDc2ODM2MDQwMjM2ODgpIHNjYWxlKDAuMDk5OTk1OTMwNTEyMzAxNCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzYuOCA1MS45OTg1Mjk5MTE3MTM4OSkgc2NhbGUoMC4wNzA3NDAxMzg4NTMyMDQxNCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzcuOTUgNTQuNjIwMzE1ODcwNjYxOTI2KSBzY2FsZSgwLjE0NDQ2MDc5NTE3Nzk5NTE1KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM3OS4xIDU1LjM3NTQzODc4MTQwNDc0Nikgc2NhbGUoMC4wNjE3MDcyMDM3NjExNjY1MykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODAuMjUgNTMuNDEzMzQ0OTA2MjI4MjkpIHNjYWxlKDAuMTEzNzIwMzUzNzI2NDE5OTIpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzgxLjQgNTAuMzgxNjc3MDg5MzA1NDU1KSBzY2FsZSgwLjExNzQ0NjQyMjQ2NjYxNjEpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzgyLjU1IDQ4LjkxMTQzOTUyNDI1NzgpIHNjYWxlKDAuMDU5NzcxOTczNzMyNTQ2NDQ2KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM4My43IDUwLjE5ODA2NDYzMjAzNzM4Nikgc2NhbGUoMC4xNDM2NzUwNjgxNjA0ODcyKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM4NC44NSA1Mi45MDIzMzgwMDYxMjI1Mykgc2NhbGUoMC4wNzM4NjkxODM1MTc4MzkwNCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODYgNTQuMzgxNjY1OTYxNzcwMTI1KSBzY2FsZSgwLjA5NjAyNzQ2MjcwODc3MjMzKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM4Ny4xNSA1My4xMTk2NjM5ODI4MjMzNikgc2NhbGUoMC4xMzIxNjY1OTM2MDkyMTQxNSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODguMyA1MC4xMjAzMTM2NTI3MDA3NDQpIHNjYWxlKDAuMDU1MDk5MzkyNTY1NzA0MSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODkuNDUgNDcuOTg0OTA2NjE2Njk5NDUpIHNjYWxlKDAuMTM2MDU0MzAzODg2NDkyOTIpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzkwLjYgNDguNTIwNDI5MDM5NzgwMTI2KSBzY2FsZSgwLjA5MDEyMDU2OTY5NjA4MDkzKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM5MS43NSA1MS4wNzgyMjY4NTk4NDU3NTYpIHNjYWxlKDAuMDc4OTU2MjYzNjg5MTQ0MDUpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzkyLjkgNTMuMTUwMzc1MzQxMDEyMTcpIHNjYWxlKDAuMTQxODUyNzc0NTM3NDEwMjEpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzk0LjA1IDUyLjY3NTQ1MzUwOTg5MjQ3KSBzY2FsZSgwLjA1NzQ1MzY0MjQzOTUwNDAyKSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM5NS4yIDQ5LjkzMzgwNTA5MTc5OTAxNikgc2NhbGUoMC4xMjI3OTExMzI2MTIzNDY0NSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzOTYuMzUgNDcuMjg5NzkxNzgyNTYyNjQpIHNjYWxlKDAuMTA3OTE4MDYxNjI4NTcxODIpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzk3LjUgNDcuMDE4MDEwMDA5MTk4MzMpIHNjYWxlKDAuMDY1MTc4MzU1OTYyNjU5MDgpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzk4LjY1IDQ5LjIxMjAzNzQ2NDc0NjUzKSBzY2FsZSgwLjE0NDk4OTEwMjUzMzUwODg4KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM5OS44IDUxLjY5ODM5ODIwODg0NzQxNSkgc2NhbGUoMC4wNjY0NjYyODkyMjcxOTUxOSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDAuOTUgNTIuMDM0ODQ2NDIzODA5ODQpIHNjYWxlKDAuMTA1OTYxMjA2OTYxMjk4MDQpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAyLjEgNDkuNzU1NzU1OTU2NDAyOTYpIHNjYWxlKDAuMTI0NDc2Mzk3MDIzNzA4ODQpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDAzLjI1IDQ2LjgwMDIxNDg1NTc5MTYzKSBzY2FsZSgwLjA1Njg0OTk0NzEwMDIxMTQ5KSIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQwNC40IDQ1LjcyOTIzNjc2MzY5Njk3KSBzY2FsZSgwLjE0MTA4NDc1MDIzMDY2NzMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDA1LjU1IDQ3LjM3MTE3Njc4MjkxNzQzKSBzY2FsZSgwLjA4MDcyNjg3NjU5MzY2NTMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDA2LjcgNTAuMDYwMTQ1NjE1OTcxMjcpIHNjYWxlKDAuMDg4MTk4MzY3NTU4OTkwNTMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDA3Ljg1IDUxLjE2NzYyMDUwMjU1OTA2KSBzY2FsZSgwLjEzNzIwNDIzODQ0MTIwOTYpIi8+PC9nPgo8ZyBmaWxsPSIjMjM0ZjRmIj48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzYgNDQpIHNjYWxlKC41MikiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNDggMzApIHNjYWxlKC43NykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNjEgNDIpIHNjYWxlKC41OSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzUgMjApIHNjYWxlKC45OCkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzOTUgMjcpIHNjYWxlKC44NCkiLz48cGF0aCBkPSJtNDAwIDYzLTEyIDExLTM4LTItMzIgNi0xMiAzIDk0IDRaIi8+PC9nPgo8ZyBmaWxsPSIjMTYzZjQxIj48cGF0aCBkPSJtMjYwIDEwMCAzMi0yIDI0LTYgMTctMSAxMy01IDEyIDEgMTQtOSAyOC01djI3WiIvPjx1c2UgaHJlZj0iI3AiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM1OCAyMSkgc2NhbGUoMS4wNSkiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzODMgNSkgc2NhbGUoMS4zMykiLz48dXNlIGhyZWY9IiNwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0MDAgMTkpIHNjYWxlKDEuMTMpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzMwIDUyKSBzY2FsZSguNjYpIi8+PHVzZSBocmVmPSIjcCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMzQzIDU1KSBzY2FsZSguNTMpIi8+PC9nPgo8cGF0aCBkPSJNMjU4IDE2cTUtMSA4IDMgMS00IDctNW0tMzAgN3E0IDAgNiAyIDEtMyA1LTNtMTcgNnEzLTEgNSAyIDItMyA2LTMiIHN0cm9rZS13aWR0aD0iMS4zNSIgc3Ryb2tlPSIjMzk1YzYwIiBmaWxsPSJub25lIi8+PHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIxMDAiIGZpbGw9InVybCgjZmFkZSkiLz48L3N2Zz4K) right bottom / min(90%,440px) 100% no-repeat;padding:0 var(--space);box-shadow:0 -1px 5px #18394d22}#peek span{font:650 1.35rem/1.12 var(--display),Georgia;letter-spacing:-.02em}#peek small{display:block;font:500 .85rem/1.4 var(--ui),Arial;color:#45626f;letter-spacing:0;margin-top:4px}
  .panelopen #peek,main:has(#drawer:not([hidden])) #peek,body.full #peek,main:has(#filterpanel:not([hidden])) #peek{display:none}
@@ -80,7 +80,7 @@ body.full .bar,body.full #panel,body.full nav,body.full #collapse{display:none}
 @media(min-width:1025px) and (max-width:1175px){.bar .reset span{display:none}.bar .law{font-size:0!important;gap:0}.bar .law svg{--s:21px}}
 @media(max-width:1024px) and (min-height:611px){.bar .law{grid-column:2;grid-row:1;font-size:0!important;gap:0;justify-self:start;width:40px}.bar .law svg:first-child{display:block;--s:20px}
 }
-@media(max-width:365px) and (min-height:611px){.bar{grid-template-columns:minmax(0,1fr) 80px 40px}.headfilter{width:100%}.headfilter span{display:block}.headfilter:has(#badge:not([hidden])) svg{display:block}.brand img{width:30px;height:30px}.brand{gap:6px}.brand span{font-size:1.19rem}.brand small{font-size:.53rem}}
+@media(max-width:365px) and (min-height:611px){.bar{grid-template-columns:minmax(0,1fr) 80px 40px}.headfilter{width:100%}.headfilter span{display:block}.headfilter:has(#badge:not([hidden])) svg{display:block}.brand img{width:30px;height:30px}.brand{gap:6px}.brand span{font-size:1.19rem}.brand small{font-size:.47rem}}
 @media(max-height:610px){}
 
 #filterpanel{animation:none;will-change:transform}
@@ -94,7 +94,7 @@ body.full .bar,body.full #panel,body.full nav,body.full #collapse{display:none}
 
 
 .panelhead{background-size:82% 100%}.panelhead h1{font-size:clamp(1.45rem,1.86vw,1.78rem);letter-spacing:-.046em}
-.brand span{font-weight:695;letter-spacing:-.045em}.brand small{letter-spacing:.235em}
+.brand span{font-weight:400;letter-spacing:-.045em}.brand small{letter-spacing:.235em}
 .row .watername b{font-size:.9875rem;letter-spacing:-.02em}.row .watername small{font-size:.817rem}.row .area{font-size:.865rem}.listhead .summary{font-size:.77rem}.listhead .sort{font-size:.8rem}
 @media(max-width:1024px){.brand span{font-size:1.27rem}.panelhead h1{font-size:1.3rem}.panelhead{background-size:min(75%,385px) 100%}
 .bar .headfilter{font-size:.85rem}#peek span{font-size:1.22rem}
@@ -129,7 +129,7 @@ nav .navtab.moretab{background:#5a5570}nav .navtab[data-nav=Explore]{background:
  :root{--rail:212px}
  nav{padding-inline:12px}
  nav .navtab,nav .sideopt{flex-direction:row;justify-content:flex-start;text-align:left;gap:14px;padding:0 16px;font-size:1.04rem}
- nav .brand{flex-direction:row;justify-content:flex-start;gap:11px;padding-left:2px}nav .brand>span{display:block;font-size:1.36rem;text-align:left}nav .brand small{font-size:.68rem;letter-spacing:.17em}
+ nav .brand{flex-direction:row;justify-content:flex-start;gap:11px;padding-left:2px}nav .brand>span{display:block;font-size:1.36rem;text-align:left}nav .brand small{font-size:.58rem;letter-spacing:.17em}
 }
 @media(max-width:1024px) and (max-height:610px){nav{top:var(--bar)}}
 
@@ -152,6 +152,7 @@ dialog.legal{width:min(940px,96vw);height:min(760px,90dvh);max-height:90dvh;over
  .choices{gap:6px}.choices button{font-size:.86rem;padding:4px 5px}
 }
 
+.brand.brand>span{text-align:center}.brand.brand small{margin-left:0;margin-right:0;text-indent:.2em}
 </style>
 </head>
 <body>
@@ -234,7 +235,7 @@ function fitBounds(b,max=40,detail=false){
  const usableWidth=sideDrawer?W-drawer.offsetWidth:W;
  const h=Math.max(95,H-(detail&&!sideDrawer?drawerHeight():0)-(phone()&&!sideways&&!panelClosed?$('#panel').clientHeight:0));
  let pad=phone()?55:90;
- k=clamp(Math.min((usableWidth-pad)/(b[2]-b[0]),Math.max(60,h-pad)/(b[3]-b[1])),minimum,max);
+ k=clamp(Math.min((usableWidth-pad)/Math.max(1,b[2]-b[0]),Math.max(60,h-pad)/Math.max(1,b[3]-b[1])),minimum,max);
  cx=(b[0]+b[2])/2+(W-usableWidth)/2/k;cy=(b[1]+b[3])/2+(H-h)/2/k;
  changed()
 }
@@ -259,7 +260,7 @@ function tiles(){
   let key=z+'/'+y+'/'+x,im=cache.get(key);
   if(!im){
    im=new Image();cache.set(key,im);im.onload=requestDraw;
-   im.onerror=()=>{if(layer.base==='Satellite'){layer.base='Field';requestDraw();if(section==='Layers')renderPanel();toast('Satellite map unavailable. Showing Field.')}};
+   im.onerror=()=>{if(layer.base==='Satellite'){layer.base='Field';requestDraw();updateCredits();saveURL();if(section==='Layers')renderPanel();toast('Satellite map unavailable. Showing Field.')}};
    im.src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+key;
    if(cache.size>200)cache.delete(cache.keys().next().value)
   }
@@ -269,6 +270,7 @@ function tiles(){
 const countypoints={
  Somerset:[-69.99,45.83],Piscataquis:[-69.31,45.52],Penobscot:[-68.60,45.44],Aroostook:[-68.59,46.53],Oxford:[-70.73,44.42],York:[-70.74,43.42],Franklin:[-70.4,45.10],Waldo:[-69.13,44.54],Kennebec:[-69.74,44.38],Knox:[-69.1,44.16],Hancock:[-68.37,44.63],Lincoln:[-69.54,44.04],Cumberland:[-70.44,43.82],Washington:[-67.63,45.07],Sagadahoc:[-69.82,43.96],Androscoggin:[-70.2,44.16]};
 function path(o){return o.path||(o.path=new Path2D(o.d))}
+const markerIcons={},markerIcon=d=>markerIcons[d]||(markerIcons[d]=new Path2D(d));
 function draw(){
  frame=0;if(!db||!W||!H)return;
  const heading='lora',body='nunitosans';
@@ -340,7 +342,7 @@ function draw(){
    let col=type==='dam'?'#8e5722':type==='launch'?'#15394d':'#205c4a';
    circle(x,y,12,col,'white',2);
    ctx.save();ctx.translate(x-7.5,y-7.5);ctx.scale(.625,.625);ctx.strokeStyle='#fff';ctx.lineWidth=2.2;
-   ctx.stroke(new Path2D(type==='launch'?'M12 3V21M3 13Q3 21 12 21Q21 21 21 13M2 15L3 12L6 14M22 15L21 12L18 14M9 6H15M12 1a2 2 0 1 1-.1 0':type==='dam'?'M3 5h18M5 6v11M12 6v11M19 6v11M2 19q3-2 5 0t5 0t5 0t5 0':'M3 7q2-3 5 0t5 0t5 0M3 13q2-3 5 0t5 0t5 0M3 19q2-3 5 0t5 0t5 0'));ctx.restore();mapMarkers.push({m,w,type,x,y})
+   ctx.stroke(markerIcon(type==='launch'?'M12 3V21M3 13Q3 21 12 21Q21 21 21 13M2 15L3 12L6 14M22 15L21 12L18 14M9 6H15M12 1a2 2 0 1 1-.1 0':type==='dam'?'M3 5h18M5 6v11M12 6v11M19 6v11M2 19q3-2 5 0t5 0t5 0t5 0':'M3 7q2-3 5 0t5 0t5 0M3 13q2-3 5 0t5 0t5 0M3 19q2-3 5 0t5 0t5 0'));ctx.restore();mapMarkers.push({m,w,type,x,y})
  }
  if(hitPoint)marker(hitPoint,hitPoint.owner,hitPoint.kind);
  if(layer.launch)for(let w of [...llist,...rlist])for(let m of w.launches)if(m!==hitPoint)marker(m,w,'launch')
@@ -456,13 +458,18 @@ function wireMap(){
    }
    if(Math.hypot(x-q.start[0],y-q.start[1])>4)drag=true;
    if(drag){closePopup();cx-=(x-u)/k;cy-=(y-v)/k;changed(false)}
-  }else if(e.pointerType==='mouse'){
-   let h=pick(x,y);if(!h)return noHover();chart.style.cursor='pointer';
+   }else if(e.pointerType==='mouse'){
+    const waiting=hoverAt;hoverAt=[x,y];if(!waiting)requestAnimationFrame(()=>{const at=hoverAt;hoverAt=null;if(at&&!pointers.size)hover(...at)})
+   }
+  };
+  let hoverAt=null;
+  chart.addEventListener('pointerleave',()=>hoverAt=null);
+  function hover(x,y){
+    let h=pick(x,y);if(!h)return noHover();chart.style.cursor='pointer';
    if(h.w!==hot){hot=h.w;requestDraw()}
    let box=$('#hint');box.hidden=false;box.innerHTML=esc(h.m?(h.type==='dam'?h.m.name:h.type==='launch'?h.m.town+' launch':'River section'):h.w.name)+'<small>'+esc(h.m?h.w?.name||'':size(h.w)+' · '+types[h.w.fishery].name)+'</small>';
    box.style.left=clamp(x+15,5,W-box.offsetWidth-5)+'px';box.style.top=clamp(y+16,5,H-box.offsetHeight-5)+'px'
   }
- };
  chart.onpointerup=e=>{
   if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);chart.style.cursor='grab';if(drag){saveURL();return}
   let h=pick(...eventPos(e));noHover();
@@ -470,11 +477,11 @@ function wireMap(){
   else if(h?.w)openWater(h.w);
   else{closePopup();if(selected)closeWater();else if(phone())setPanel(true)}
  };
- chart.onpointerleave=noHover;chart.onpointercancel=()=>pointers.clear();
+ chart.onpointerleave=noHover;chart.onpointercancel=()=>{pointers.clear();drag=false;chart.style.cursor='grab'};
  chart.onkeydown=e=>{
   let step=55/k;
   switch(e.key){case 'ArrowUp':cy-=step;break;case 'ArrowDown':cy+=step;break;case 'ArrowLeft':cx-=step;break;case 'ArrowRight':cx+=step;break;case '+':case '=':zoom(1.5);break;case '-':zoom(1/1.5);break;default:return}
-  e.preventDefault();changed()
+  e.preventDefault();noHover();closePopup();changed()
  }
 }
 
@@ -540,9 +547,10 @@ function queryScore(w,q){
 function filterData(){
  const f=filters,lc=lakeOnly.some(t=>f[t]),rc=riverOnly.some(t=>f[t]),q=lower(f.q).replace(/^(midas )?0*(\d+)$/,'$2').replace(/\b(togue|laker)\b/g,'lake trout').replace(/\b(brookie|squaretail)\b/g,'brook trout').replace(/ county$/,'');
  matches=all.filter(w=>{
+  if(w.river?!layer.river:!layer[w.fishery])return false;
   if(w.river){
    if(lc||f.type==='lake'||!f.extra&&w.extra&&!q||f.dam&&!w.dams.length||f.special&&!w.page||f.guide&&!w.stock.length)return false
-  }else if(rc||f.type==='river'||w.acres<+f.acres||(w.depth||0)<+f.depth||f.native&&!w.heritage?.includes('Brook trout')||f.clear&&!(w.clarity>=8)||f.plants&&(w.invasive.length||w.risk==null)||f.principal&&!w.main.length)return false;
+  }else if(rc||f.type==='river'||w.acres<+f.acres||(w.depth||0)<+f.depth||f.native&&!w.heritage?.includes('Brook trout')||f.clear&&!(w.clarity>=8)||f.plants&&w.invasive.length||f.principal&&!w.main.length)return false;
   if(f.launch&&!w.launches.length||f.county&&!w.county.split(', ').includes(f.county)||f.stock&&w.maxyear<+f.stock)return false;
   if(f.fish.length&&!f.fish[f.all?'every':'some'](fish=>(f.principal?w.main:w.fish).includes(fish)))return false;
   w.score=queryScore(w,q);return w.score>0
@@ -554,7 +562,7 @@ function filterData(){
  $('#live').textContent=countText();requestDraw()
 }
 function countText(){return num(lakeResults.length)+' lakes, '+num(riverResults.length)+' rivers'}
-const names={q:'Search',county:'County',type:'Waters',stock:'Stocked',launch:'Public access',acres:'Size',depth:'Depth',principal:'Principal fishery',native:'Native brook trout',plants:'No reported invasives',clear:'Crystal-clear',guide:'Fishing notes',special:'Special law listings',dam:'Has a dam',extra:'All rivers'};
+const names={q:'Search',county:'County',type:'Waters',stock:'Stocked',launch:'Public access',acres:'Size',depth:'Depth',principal:'Principal fishery',native:'Native brook trout',plants:'No reported invasives',clear:'Crystal-clear',guide:'Stocking records',special:'Special law listings',dam:'Has a dam',extra:'All rivers'};
 function chips(){
  let list=[];
  for(let [t,v] of Object.entries(filters)){
@@ -574,7 +582,9 @@ function update(autoFit=false){
 }
 function fitMatches(){
  if(!matches.length)return;
- let b=filters.county?db.counties.find(c=>c.name===filters.county).b:bounds(matches);
+ /* the whole county only when the county is the sole filter */
+  let only=Object.entries(filters).every(([t,v])=>t==='county'||!v||Array.isArray(v)&&!v.length);
+  let b=(only&&db.counties.find(c=>c.name===filters.county)?.b)||bounds(matches);
  fitBounds(b,26)
 }
 function renderLegend(){
@@ -608,7 +618,7 @@ function panelContent(){
 }
 function renderFilters(){
  let f=$('#filterpanel'),scroll=f.querySelector('.filterbody')?.scrollTop||0;
- f.innerHTML='<div class="pophead"><h2>Filters</h2>'+btn('filters','X','Close filters')+'</div><div class="filterbody"><section class="block">'+combo('Water type','type',[['lake','Lakes & ponds'],['river','Rivers & streams']],'All waters')+countyCombo()+'<details id="specpop" '+(filterSpecies?'open':'')+'><summary>Fish species'+(filters.fish.length?' ('+filters.fish.length+')':'')+'</summary>'+fishList()+'</details>'+accessFilters()+stockCombo()+'</section><section class="block"><h3>Lakes only</h3>'+lakeCombos()+checkbox('principal','Selected fish are principal game fish')+checkbox('native','Native brook trout water')+checkbox('plants','No invasive plants reported')+checkbox('clear','Crystal-clear water (8 m or more)')+'</section><section class="block"><h3>Rivers only</h3>'+checkbox('guide','Has fishing notes')+checkbox('special','Listed in special regulations')+checkbox('dam','Has a dam')+checkbox('extra','Include rivers with limited information')+'</section></div><div class="foot"><button class="textbtn" data-do="reset">Reset</button><button class="primary" data-do="filters">Show '+countText()+'</button></div>';
+ f.innerHTML='<div class="pophead"><h2>Filters</h2>'+btn('filters','X','Close filters')+'</div><div class="filterbody"><section class="block">'+combo('Water type','type',[['lake','Lakes & ponds'],['river','Rivers & streams']],'All waters')+countyCombo()+'<details id="specpop" '+(filterSpecies?'open':'')+'><summary>Fish species'+(filters.fish.length?' ('+filters.fish.length+')':'')+'</summary>'+fishList()+'</details>'+accessFilters()+stockCombo()+'</section><section class="block"><h3>Lakes only</h3>'+lakeCombos()+checkbox('principal','Selected fish are principal game fish')+checkbox('native','Native brook trout water')+checkbox('plants','No invasive plants reported')+checkbox('clear','Crystal-clear water (8 m or more)')+'</section><section class="block"><h3>Rivers only</h3>'+checkbox('guide','Has stocking records')+checkbox('special','Listed in special regulations')+checkbox('dam','Has a dam')+checkbox('extra','Include rivers with limited information')+'</section></div><div class="foot"><button class="textbtn" data-do="reset">Reset</button><button class="primary" data-do="filters">Show '+countText()+'</button></div>';
  f.querySelector('.filterbody').scrollTop=scroll
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -730,9 +740,10 @@ const items=(...a)=>'<ul>'+a.map(t=>'<li>'+t+'</li>').join('')+'</ul>';
 const table=(head,...r)=>'<table><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+r.map(x=>'<tr>'+x.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 const settingsLink='<button class="linkbtn" data-do="cookies">Cookie settings</button>';
 const legalPages={
- privacy:['Privacy policy',()=>'<p>Last updated '+SITE.updated+'.</p><p>Maine Lakes has no accounts, advertising, analytics or tracking. The map, lake records and fonts are built into the page.</p><h4>Who runs this atlas</h4>'+contact()+
+ privacy:['Privacy policy',()=>'<p>Last updated '+SITE.updated+'.</p><p>Maine Lakes has no accounts, advertising, analytics or tracking. The map, lake records and fonts are built into the page. The optional Satellite view is the exception: it loads imagery from Esri.</p><h4>Who runs this atlas</h4>'+contact()+
   '<h4>What is processed</h4>'+table(['Information','Why','Where it goes'],
-   ['Searches, filters and map position','To show results and make shareable links','Stays in the page and its address. Anyone you give the link to can see them. If the atlas is hosted, opening or reloading a link sends its address to the web host.'],
+   ['Your IP address and the area you are viewing, only with the Satellite map','To load satellite imagery','Sent to Esri (server.arcgisonline.com) under its own privacy policy.'],
+    ['Searches, filters and map position','To show results and make shareable links','Stays in the page and its address. Anyone you give the link to can see them. If the atlas is hosted, opening or reloading a link sends its address to the web host.'],
    ['Your location, only if you press My location','To show where you are on the map','Used in your browser. The atlas does not send or save it. Your browser or device may use its own location service.'],
    ['Your cookie choice and optional map preferences','To remember your settings','Saved in this browser only'],
    ['Connection data such as IP address, browser and time','To deliver and protect a hosted website','The web host: '+fillIn(SITE.host,'Hosting provider')+'. GitHub logs visitor IP addresses for security under its '+link('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement','privacy statement')+'. This does not apply when the file is opened from your own computer.'])+
@@ -775,7 +786,7 @@ function saveURL(push=false){
   let u=new URL(location.href);u.search='';u.hash='';
   const a=new URLSearchParams();
   if(selected)a.set('water',selected.id);
-  for(let [t,v] of Object.entries(filters))if(v&&(t!=='fish'||v.length))a.set(t,v===true?'1':v);
+  for(let [t,v] of Object.entries(filters))if(v&&(t!=='fish'||v.length))a.set(t,v===true?'1':Array.isArray(v)?v.join('|'):v);
   let defaults=initLayers();for(let [t,v] of Object.entries(layer))if(v!==defaults[t])a.set('l_'+t,typeof v==='boolean'?Number(v):v);
   if(mode==='river')a.set('list','river');a.set('map',[cx.toFixed(2),cy.toFixed(2),k.toFixed(3)].join(','));
   if(location.protocol==='file:')u.hash=a.toString();else u.search=a.toString();
@@ -783,12 +794,18 @@ function saveURL(push=false){
  };
  if(push||push===null)commit();else urlTimer=setTimeout(commit,140)
 }
+/* names are joined with | because some hold a comma; older links used commas */
+function fishFromURL(v){
+  if(v.includes('|'))return v.split('|').filter(s=>allSpecies.includes(s));
+  let out=[];for(let s of [...allSpecies].sort((a,b)=>b.length-a.length))if((','+v+',').includes(','+s+',')){out.push(s);v=(','+v+',').replace(','+s+',',',').slice(1,-1)}
+  return out
+}
 function readURL(){
  $('#query').placeholder=innerWidth<=370?'Find waters':phone()?'Search waters or fish':'Search waters, fish, county or ID';
  clearTimeout(urlTimer);
  const p=new URLSearchParams(location.search||location.hash.slice(1));filters=initFilter();layer=initLayers();if(!p.has('map'))loadPrefs();
  for(let t of Object.keys(filters))if(p.has(t)){
-  let v=p.get(t);filters[t]=typeof filters[t]==='boolean'?v==='1':t==='fish'?v.split(',').filter(s=>allSpecies.includes(s)):v.slice(0,90)
+  let v=p.get(t);filters[t]=typeof filters[t]==='boolean'?v==='1':t==='fish'?fishFromURL(v):t==='type'?(['lake','river'].includes(v)?v:''):['acres','depth','stock'].includes(t)?(/^\d{1,6}$/.test(v)?v:''):v.slice(0,90)
  }
  if(!counties.includes(filters.county))filters.county='';
  for(let t of Object.keys(layer))if(p.has('l_'+t)){let v=p.get('l_'+t);layer[t]=t==='base'?(basics.includes(v)?v:'Field'):v==='1'}
@@ -852,7 +869,7 @@ document.addEventListener('change',e=>{
  if(!key)return;
  if(d.filter)applyFilter(d.filter,q.tagName==='SELECT'?q.value:q.checked);
  if(d.fish){filters.fish=q.checked?[...filters.fish,d.fish]:filters.fish.filter(t=>t!==d.fish);update()}
- if(d.layer){layer[d.layer]=q.checked;renderLegend();saveURL();requestDraw()}
+ if(d.layer){layer[d.layer]=q.checked;renderLegend();update()}
  let focus=$(s+' ['+key+'="'+CSS.escape(q.getAttribute(key))+'"]');focus?.focus({preventScroll:true})
 });
 document.addEventListener('toggle',e=>{if(e.target.id==='specpop')filterSpecies=e.target.open;if(e.target.matches?.('.fishmore'))fishExpanded=e.target.open},true);
@@ -957,7 +974,7 @@ function openWater(w){
  if(!w)return;
  restoreFocus=document.activeElement;hideMenus();closePopup();noHover();$('#query').blur();
  if(phone())setPanel(true);
- saveURL(null);selected=w;tabIndex=0;heightIndex=1;layer[w.fishery]=true;
+ saveURL(null);if(!layer[w.fishery]){layer[w.fishery]=true;filterData();chips()}selected=w;tabIndex=0;heightIndex=1;
  mode=w.river?'river':'lake';renderLegend();renderPanel(true);renderDrawer();frameWater();saveURL(true);
  drawer.querySelector('[data-do=closewater]')?.focus({preventScroll:true})
 }

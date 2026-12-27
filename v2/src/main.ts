@@ -1,9 +1,6 @@
-import '@fontsource/ibm-plex-sans/latin-400.css';
-import '@fontsource/ibm-plex-sans/latin-500.css';
-import '@fontsource/ibm-plex-sans/latin-600.css';
-import '@fontsource/source-serif-4/latin-600.css';
+import '@fontsource-variable/archivo/wdth.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import './trail-tiles.css';
+import './atlas.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
 

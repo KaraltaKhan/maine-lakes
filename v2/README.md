@@ -14,8 +14,8 @@ npm run check    # types
 
 - `scripts/build-data.mjs` converts the v1 data files in the parent folder into `public/data/`, and stops if it finds duplicate ids, waters outside Maine or unknown rule codes.
 - `src/lib/`: data loading, filters, search, address bar state, map style.
-- `src/components/`: map, side panel, details drawer.
-- `src/trail-tiles.css`: the Trail Tiles design, adapted from v1.
+- `src/components/`: map, side panel, details sheet.
+- `src/atlas.css`: the design. Each water is shown by its own outline and its fishery color, and everything else stays plain. Colors and sizes are CSS variables at the top; the map colors are in `src/lib/style.ts` and `src/lib/data.ts`.
 
 Basemaps come from OpenFreeMap (Field, Street, Dark) and USGS The National Map (Topo, Satellite). Neither needs a key.
 

@@ -43,6 +43,9 @@ describe('search', () => {
   it('finds a lake by MIDAS number, with or without the zero', () => {
     expect(run({}, '0390')[0]).toEqual(['390']); expect(run({}, '390')[0]).toEqual(['390']);
   });
+  it('ignores the words County and MIDAS', () => {
+    expect(run({}, 'Piscataquis County')[0]).toEqual(['390']); expect(run({}, 'MIDAS 0390')[0]).toEqual(['390']);
+  });
   it('knows local fish names', () => expect(run({}, 'togue')[0]).toEqual(['390']));
   it('puts the bigger of two same-named waters first', () => expect(run({}, 'long pond')[0]).toEqual(['13', '12']));
 });
@@ -50,6 +53,10 @@ describe('address', () => {
   it('survives a round trip', () => {
     const s = { filters: { ...noFilters(), species: [1, 2], county: 'York', stocked: 2022, launch: true, off: ['warm' as const] }, query: 'long pond', id: '390' };
     expect(fromParams(toParams(s, species), species)).toEqual(s);
+  });
+  it('leaves out flags that change nothing', () => {
+    expect(toParams({ filters: { ...noFilters(), all: true, principal: true }, query: '', id: null }, species)).toBe('');
+    expect(fromParams('?lake=0000&minAcres=250&principal=1', species)).toEqual({ filters: noFilters(), query: '', id: null });
   });
   it('ignores nonsense', () => expect(fromParams('?species=shark&county=mars&stocked=x&off=zzz', species)).toEqual({ filters: noFilters(), query: '', id: null }));
 });

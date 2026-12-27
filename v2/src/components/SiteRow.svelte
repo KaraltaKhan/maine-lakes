@@ -1,6 +1,7 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte';
-  let { ll, parts, directions = false }: { ll: [number, number]; parts: (string | undefined | false)[]; directions?: boolean } = $props();
+  import type { LatLng } from '../lib/data';
+  let { ll, parts, directions = false }: { ll: LatLng; parts: (string | undefined | false)[]; directions?: boolean } = $props();
   const where = $derived(ll.map(n => n.toFixed(5)).join(', '));
   async function copy() {
     try { await navigator.clipboard.writeText(where); app.toast = `Copied ${where}`; }

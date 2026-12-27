@@ -27,8 +27,10 @@ export function buildSearch({ lakes, rivers, species }: Index) {
   }));
   /* null means no search. Misspellings are only forgiven when nothing matches as typed. */
   return (query: string): Map<string, number> | null => {
-    const q = query.trim();
+    let q = query.trim();
     if (!q) return null;
+    /* "York County" and "MIDAS 390": the labels are not part of what is indexed */
+    q = q.replace(/\b(county|midas)\b/gi, ' ').trim() || q;
     let found = mini.search(q);
     if (!found.length) found = mini.search(q, { fuzzy: 0.25 });
     return new Map(found.map(r => [r.id as string, r.score]));

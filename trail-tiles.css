@@ -3,7 +3,7 @@
 
 :root{
   --navy:#15394D;
-  --lake:#327DA0;
+  --lake:#2B6F8F;
   --lake-deep:#24647F;
   --forest:#24553F;
   --forest-deep:#173A2C;
@@ -50,6 +50,9 @@ h2,h3,p{margin:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .mobile-only{display:none!important}
 
+.skip{position:fixed;z-index:3000;left:8px;top:-100px;padding:10px 14px;border-radius:var(--radius);background:var(--navy);color:#fff}
+.skip:focus{top:8px}
+
 /* ---------- app shell ---------- */
 .app{display:flex;height:100vh;height:100dvh}
 .main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
@@ -70,6 +73,7 @@ h2,h3,p{margin:0}
 .tile--access{background:var(--mustard);color:var(--ink-on-mustard)}
 .tile--layers{background:var(--forest-deep)}
 /* The selection mark is a painted trail blaze: an upright white rectangle. */
+.tile--access::after{background:var(--ink-on-mustard)!important}
 .tile::after{content:"";position:absolute;right:12px;top:50%;width:10px;height:36px;margin-top:-18px;background:#fff;opacity:0;transform:scaleY(.3);transition:opacity var(--t),transform var(--t)}
 .tile[aria-expanded=true]::after{opacity:1;transform:none}
 .nav__toggle{height:44px;border:0;border-radius:var(--radius);background:none;color:var(--paper);display:flex;align-items:center;gap:12px;padding:0 14px;white-space:nowrap}
@@ -193,7 +197,7 @@ h2,h3,p{margin:0}
 .drawer__title h2{font:600 24px/1.15 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .drawer__title h2:focus{outline:none;box-shadow:none}
 .drawer__title p{color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.grip{position:absolute;top:0;left:50%;width:88px;height:20px;margin-left:-44px;padding:0;border:0;background:none;cursor:ns-resize;touch-action:none}
+.grip{position:absolute;top:0;left:50%;width:88px;height:28px;margin-left:-44px;padding:0;border:0;background:none;cursor:ns-resize;touch-action:none}
 .grip::before{content:"";position:absolute;left:22px;right:22px;top:6px;height:4px;background:var(--line-strong)}
 .tabs{flex:none;display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line-strong);overflow-x:auto;scrollbar-width:none}
 .tabs button{min-height:44px;padding:0 14px;border:0;border-bottom:4px solid transparent;background:none;font-weight:500;color:var(--ink-soft)}
@@ -215,7 +219,7 @@ h2,h3,p{margin:0}
 .rule{display:grid;grid-template-columns:52px 1fr;padding:7px 0;border-bottom:1px solid var(--line)}
 .rule b{color:var(--navy)}
 .regtxt{white-space:pre-wrap;margin-top:8px;max-width:75ch;line-height:1.6}
-.warn{border-left:4px solid var(--mustard);padding:2px 0 2px 12px;font-size:13px;line-height:1.5}
+.warn{border-left:4px solid #8F7326;padding:2px 0 2px 12px;font-size:13px;line-height:1.5}
 .site{width:100%;min-height:44px;padding:6px 0;border:0;border-bottom:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
 .site:hover{background:var(--paper-sunk)}
 .site span:last-child,.links a{color:var(--lake-deep);font-weight:500}
@@ -235,7 +239,7 @@ h2,h3,p{margin:0}
 .leaflet-touch .leaflet-bar,.leaflet-bar{border:1px solid var(--line-strong);border-radius:var(--radius);box-shadow:none;overflow:hidden}
 .leaflet-touch .leaflet-bar a,.leaflet-bar a,.leaflet-bar a:hover{width:44px;height:44px;line-height:44px;color:var(--navy);background:var(--paper);display:grid;place-items:center;font-family:var(--sans)}
 .leaflet-bar a:hover{background:#fff}
-.leaflet-bar a.leaflet-disabled{color:var(--line-strong);background:var(--paper-sunk)}
+.leaflet-bar a.leaflet-disabled{color:#6B7B75;background:var(--paper-sunk)}
 .leaflet-bar a:focus-visible{outline-offset:-4px;box-shadow:none}
 .leaflet-popup-content-wrapper{border-radius:var(--radius);background:var(--paper);color:var(--ink);box-shadow:0 2px 6px rgba(21,57,77,.3)}
 .leaflet-popup-tip{background:var(--paper);box-shadow:none}
@@ -257,7 +261,7 @@ h2,h3,p{margin:0}
 .toast .btn{color:#fff}
 .toast .btn:hover{background:rgba(255,255,255,.14)}
 
-@media(max-width:1500px){.matches{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:1420px){.matches{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 
 /* ---------- phones and tablets (keep in step with MOBILE in index.html) ---------- */
 @media(max-width:1024px){
@@ -300,7 +304,8 @@ h2,h3,p{margin:0}
   .token{min-height:44px}
   .pick select{height:44px}
   .drawer__head{padding-left:16px}
-  .grip{width:120px;height:26px;margin-left:-60px}
+  .grip{width:120px;height:32px;margin-left:-60px}
+  .toast{bottom:calc(74px + env(safe-area-inset-bottom))}
   .grip::before{left:38px;right:38px}
   .tabs{padding:0 16px}
   .drawer__body{padding:12px 16px 20px}

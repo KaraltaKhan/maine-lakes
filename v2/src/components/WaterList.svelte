@@ -33,7 +33,10 @@
   <div style:height="{items.length * ROW}px" role="presentation"></div>
   {#each rows as w, k (w.id)}
     <div class="lk-row" style:top="{(first + k) * ROW}px" role="listitem" aria-setsize={items.length} aria-posinset={first + k + 1}>
-      <button class="lk" data-i={first + k} tabindex={first + k === tabRow ? 0 : -1} aria-current={app.selected === w ? 'true' : undefined} onclick={() => { at = first + k; app.open(w); }}>
+      <button class="lk" data-i={first + k} tabindex={first + k === tabRow ? 0 : -1} aria-current={app.selected === w ? 'true' : undefined}
+        onpointerenter={e => { if (e.pointerType === 'mouse') app.hovered = w; }}
+        onpointerleave={e => { if (e.pointerType === 'mouse' && app.hovered === w) app.hovered = null; }}
+        onclick={() => { at = first + k; app.open(w); }}>
         <Glyph id={w.id} color={colorOf(w)} line={!isLake(w)} />
         <span class="lk__name"><b>{w.name}</b><small>{w.cty.join(', ')}</small></span><span class="lk__n">{size(w)}</span>
       </button>

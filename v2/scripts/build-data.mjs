@@ -99,6 +99,43 @@ function joined(lines) {
   }
   return out;
 }
+/* Point-in-polygon and interior visual center (24x24 pole-of-inaccessibility grid),
+   so L-shaped counties like Aroostook keep their label strictly inside. */
+function pip([x, y], ring) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function distToSeg(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const t = dx || dy ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy))) : 0;
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+function labelPoint(outlines) {
+  let bestRing = outlines[0], maxA = -1;
+  for (const r of outlines) {
+    const [w, s, e, n] = bounds(r);
+    if ((e - w) * (n - s) > maxA) { maxA = (e - w) * (n - s); bestRing = r; }
+  }
+  const ring = bestRing.map(lngLat);
+  const [w, s, e, n] = bounds(bestRing), sq = Math.cos((s + n) / 2 * Math.PI / 180);
+  let best = [(w + e) / 2, (s + n) / 2], bestD = -Infinity;
+  for (let gx = 0; gx <= 24; gx++) for (let gy = 0; gy <= 24; gy++) {
+    const x = w + (e - w) * gx / 24, y = s + (n - s) * gy / 24;
+    if (!pip([x, y], ring)) continue;
+    let d = Infinity;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      d = Math.min(d, distToSeg(x * sq, y, a[0] * sq, a[1], b[0] * sq, b[1]));
+    }
+    if (d > bestD) { bestD = d; best = [x, y]; }
+  }
+  return best;
+}
+
 function outline(lines, size, eps, least, closed) {
   const [w, s, e, n] = bounds(lines.flat()), squeeze = Math.cos((s + n) / 2 * Math.PI / 180);
   const span = Math.max((e - w) * squeeze, n - s) || 1e-6, k = size / span;
@@ -109,6 +146,8 @@ function outline(lines, size, eps, least, closed) {
     let pts = (closed ? ring(raw, eps) : thin(raw, eps)).map(p => p.map(Math.round));
     /* a sliver must not collapse into a line: keep its shape, to a tenth */
     if (closed && new Set(pts.map(String)).size < 3) pts = ring(raw, 0).map(p => p.map(v => +v.toFixed(1)));
+    /* Z already closes the path, so drop the duplicate trailing vertex */
+    if (closed && pts.length > 2 && pts[0][0] === pts.at(-1)[0] && pts[0][1] === pts.at(-1)[1]) pts.pop();
     return 'M' + pts.map(p => p.join(' ')).join('L') + (closed ? 'Z' : '');
   }).join('');
   return { d, w: Math.round((e - w) * squeeze * k), h: Math.round((n - s) * k), mi: +(span * 69.1).toFixed(5) };
@@ -124,9 +163,8 @@ const lakes = v1.LAKES.map(l => {
   const present = list.filter(([, s]) => !s.startsWith('Extirpated'));
   const principal = uniq([...l.principal, ...present.filter(([, s]) => s === 'Principal Fishery').map(([n]) => n)]);
   const id = String(l.midas), cat = category(l.principal), shape = v1.SHAPES[id];
-  const props = { id, name: l.name, cat, acres: l.acres ?? 0, shape: shape ? 1 : 0 };
   if (shape) glyph(id, shape.flat(), true);
-  if (shape) layers.lakes.push(from(lakeZoom(props.acres), feature({ type: 'MultiPolygon', coordinates: shape.map(p => p.map(r => r.map(lngLat))) }, props)));
+  if (shape) layers.lakes.push(from(lakeZoom(l.acres ?? 0), feature({ type: 'MultiPolygon', coordinates: shape.map(p => p.map(r => r.map(lngLat))) }, { id, cat })));
   l.sites.forEach(s => layers.sites.push(point(s.ll, { owner: id, water: l.name, title: s.kind, text: [s.town, s.info].filter(Boolean).join('. ') })));
   const { midas, name, ll, species: _s, rank, cty, soundings, accessTypes, ...rest } = l;
   lakeShards[l.midas % SHARDS][id] = { ...rest, species: list, regs: v1.LAKE_REGS[id] ?? '', outline: shape && outline(shape.flat(), 1000, 1.2, 3, true) };
@@ -141,19 +179,19 @@ const lakes = v1.LAKES.map(l => {
 
 const rivers = v1.STREAMS.map(s => {
   const name = s.name === '<Null>' ? 'Unnamed stream' : s.name;
-  const list = s.species ?? [], line = v1.STREAM_SHAPES[s.id], mi = s.mi || 0, o = s.order || 0;
+  const list = s.species ?? [], line = v1.STREAM_SHAPES[s.id], runs = line ? joined(line) : null, mi = s.mi || 0, o = s.order || 0;
   const width = mi >= 80 || o >= 6 ? 5 : mi >= 30 || o >= 5 ? 4 : mi >= 10 || o >= 4 ? 3 : mi >= 3 || o >= 3 ? 2.2 : 1.4;
   const props = { id: s.id, name, tier: s.tier ? 1 : 0, mi, width };
-  if (line) glyph(s.id, joined(line), false, s.tier ? glyphs : quietGlyphs);
-  if (line) layers.rivers.push(from(riverZoom(s.tier, mi), feature({ type: 'MultiLineString', coordinates: line.map(p => p.map(lngLat)) }, props)));
+  if (runs) glyph(s.id, runs, false, s.tier ? glyphs : quietGlyphs);
+  if (runs) layers.rivers.push(from(riverZoom(s.tier, mi), feature({ type: 'MultiLineString', coordinates: runs.map(p => p.map(lngLat)) }, props)));
   else layers.riverPoints.push(point(s.ll, props));
   (s.sites ?? []).forEach(x => layers.sites.push(point(x.ll, { owner: s.id, tier: props.tier, water: name, title: x.kind, text: [x.town, x.info].filter(Boolean).join('. ') })));
   (s.dams ?? []).forEach(x => layers.dams.push(point(x.ll, { owner: s.id, tier: props.tier, water: name, title: x.name,
-    text: [x.town, x.fishway && 'Fishway: ' + x.fishway, x.breach && 'Breach: ' + x.breach, 'The dam survey can include dams that have since been removed.'].filter(Boolean).join('. ') })));
+    text: [x.town, x.fishway && 'Fishway: ' + x.fishway, x.breach && 'Breach: ' + x.breach].filter(Boolean).join('. ') })));
   (s.sections ?? []).forEach(x => layers.sections.push(point(x.ll, { owner: s.id, tier: props.tier, water: x.river, title: x.name,
     text: [`Fishing guide book p. ${x.page}`, x.species, x.season && 'Best: ' + x.season, x.changed].filter(Boolean).join('. ') })));
   const { id, name: _n, cty, ll, mi: _m, tier, approx, protected: _p, conf, ...rest } = s;
-  riverShards[+s.id.slice(2) % SHARDS][id] = { ...rest, outline: line && outline(joined(line), 1000, 1.5, 4, false) };
+  riverShards[+s.id.slice(2) % SHARDS][id] = { ...rest, outline: runs && outline(runs, 1000, 1.5, 4, false) };
   return {
     id, name, cty: s.cty ?? [], ll: lngLat(s.ll), size: s.mi, tier: s.tier ? 1 : undefined,
     sp: uniq(list.filter(x => x[1] !== 'Historic / protected').map(x => sp(x[0]))), stocked: year(s.lastStocked),
@@ -169,7 +207,7 @@ for (const [name, rings] of Object.entries(v1.COUNTIES)) {
   const outlines = typeof rings[0][0][0] === 'number' ? rings : rings.flat();
   const b = countyBox[name] = bounds(outlines.flat());
   outlines.forEach(r => layers.counties.push(feature({ type: 'LineString', coordinates: [...r, r[0]].map(lngLat) }, { name })));
-  layers.countyPoints.push(feature({ type: 'Point', coordinates: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] }, { name }));
+  layers.countyPoints.push(feature({ type: 'Point', coordinates: labelPoint(outlines) }, { name }));
 }
 
 /* Stop the build rather than publish something broken. */
@@ -181,7 +219,7 @@ for (const [kind, list] of [['lake', lakes], ['river', rivers]]) {
 for (const w of [...v1.LAKES, ...v1.STREAMS]) for (const c of w.regCodes ?? []) if (!v1.REG_CODES[c]) problems.push(`${w.name}: unknown rule code ${c}`);
 const ids = [...lakes, ...rivers].map(w => w.id);
 if (new Set(ids).size !== ids.length) problems.push('a lake and a river share an id');
-for (const r of rivers) if (!/^[A-Za-z]{2}\d+$|^r\d+$/.test(r.id)) problems.push(`river id ${r.id} cannot be put in a shard`);
+for (const r of rivers) if (!/^[A-Za-z]{2}\d+$/.test(r.id)) problems.push(`river id ${r.id} cannot be put in a shard`);
 for (const name of ['sites', 'dams', 'sections']) for (const f of layers[name]) {
   const [x, y] = f.geometry.coordinates;
   if (!(x > -71.2 && x < -66.8 && y > 42.9 && y < 47.5)) problems.push(`${name}: ${f.properties.title} (${f.properties.owner}) is outside Maine`);
@@ -202,7 +240,7 @@ try {
 for (const [name, features] of Object.entries(layers))
   writeFileSync(join(TILED.includes(name) ? temp : out, name + '.geojson'), JSON.stringify({ type: 'FeatureCollection', features }));
 /* -r1 and the two no-limit flags keep every water: by default tippecanoe thins out crowded tiles */
-run = spawnSync('tippecanoe', ['-q', '-f', '-o', out + 'atlas.pmtiles', '-Z5', '-z12', '-r1', '--no-feature-limit', '--no-tile-size-limit', '--buffer=8',
+run = spawnSync('tippecanoe', ['-q', '-f', '-o', out + 'atlas.pmtiles', '-Z5', '-z14', '-r1', '--no-feature-limit', '--no-tile-size-limit', '--buffer=16', '--simplification=1.5', '--full-detail=13', '--low-detail=12',
   ...TILED.flatMap(n => ['-L', `${n}:${join(temp, n + '.geojson')}`])], { stdio: 'inherit' });
 } finally { rmSync(temp, { recursive: true, force: true }); }
 if (run.error || run.status) {

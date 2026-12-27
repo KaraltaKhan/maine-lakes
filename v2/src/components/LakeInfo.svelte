@@ -15,6 +15,7 @@
   const find = $derived(encodeURIComponent(w.name + ' Maine'));
   const main = $derived(names(true).length ? names(true) : d.principal);
   const others = $derived(names(false).join(', '));
+  const launches = $derived([...new Set(d.launches)]);
 </script>
 
 {#if d.invStatus === 'Infested'}<p class="warn warn--red"><b>Infested with invasive plants{d.invPresent ? ': ' + d.invPresent : ''}.</b></p>{/if}
@@ -29,7 +30,7 @@
   <h3>Access</h3>
   <p>{w.launch ? 'Public access is listed for this water.' : 'No public access is listed in the state data. Private, town or unimproved access may still exist.'}</p>
   {#each d.sites as s}<SiteRow ll={s.ll} parts={[s.kind, s.town, s.info]} directions />{/each}
-  {#if d.launches.length}<Sec title="Launch details"><ul>{#each d.launches as l}<li>{l}</li>{/each}</ul></Sec>{/if}
+  {#if launches.length}<Sec title="Ramp dimensions & facilities"><ul>{#each launches as l}<li>{l}</li>{/each}</ul></Sec>{/if}
   <Sec title="Scout the shoreline"><div class="seg" style="margin-top:8px">{#each [['field', 'Plain map'], ['satellite', 'Satellite'], ['topo', 'Topo']] as [id, name]}<button aria-pressed={app.base === id} onclick={() => app.base = id as BaseId}>{name}</button>{/each}</div></Sec>
   <div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/search?q={find}+boat+launch+public+access">Search the web for launch info</a></div>
 </div>

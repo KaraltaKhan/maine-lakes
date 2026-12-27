@@ -1,6 +1,6 @@
 <script lang="ts">
   import { app } from '../lib/app.svelte';
-  import { RULES_YEAR } from '../lib/data';
+  import { LAWBOOK_URL, RULES_YEAR } from '../lib/data';
   let { codes, text, river = false }: { codes: string[]; text: string; river?: boolean } = $props();
 </script>
 <div>
@@ -13,5 +13,5 @@
     <div class="sec"><p class="warn">Official MDIFW {RULES_YEAR} wording. A rule may cover only part of the water. General fishing law always applies; check the current MDIFW law book before fishing.</p></div>
   {/if}
   {#if river}<div class="sec"><p class="warn">Tidal waters are managed by the Department of Marine Resources, whose rules are not included here.</p></div>{/if}
-  <div class="sec links"><a target="_blank" rel="noopener" href="https://www1.maine.gov/ifw/docs/25-MDIFW-23-FISHING-LAWBOOK-2026.pdf">MDIFW {RULES_YEAR} fishing law book (PDF)</a></div>
+  <div class="sec links"><a target="_blank" rel="noopener" href={LAWBOOK_URL}>MDIFW {RULES_YEAR} fishing law book (PDF)</a></div>
 </div>

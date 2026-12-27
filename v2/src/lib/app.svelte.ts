@@ -19,6 +19,7 @@ class AppState {
   filters = $state<Filters>(noFilters());
   query = $state('');
   selected = $state.raw<Water | null>(null);
+  hovered = $state.raw<Water | null>(null);
   section = $state<Section | null>(mobile.matches ? null : 'explore');
   list = $state<'lakes' | 'rivers'>('lakes');
   snap = $state<Snap>('half');
@@ -27,6 +28,7 @@ class AppState {
   mobile = $state(mobile.matches);
   covering = $state(covering.matches);
   toast = $state('');
+  toastId = $state(0);
   /* where the map should go next; a new object each time, so the same place can be asked for twice */
   target = $state.raw<{ box: Box; maxZoom: number } | null>(null);
 
@@ -94,6 +96,7 @@ class AppState {
     if (next === location.search) return;
     history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + next + location.hash);
   }
+  notify(msg: string) { this.toast = msg; this.toastId++; }
   find(id: string | null): Water | null { return (id && this.#byId.get(id)) || null; }
   open(w: Water | null) {
     if (!w) return;

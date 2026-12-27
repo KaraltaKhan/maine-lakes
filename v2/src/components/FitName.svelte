@@ -14,8 +14,8 @@
     /* width grows about evenly with stretch, so two measurements are enough to aim */
     const wide = set(125);
     if (wide <= room) return;
-    const at = Math.floor(62 + 63 * (room - narrow) / (wide - narrow));
-    if (set(at) > room) set(Math.max(62, at - 3));
+    let w = Math.floor(62 + 63 * (room - narrow) / (wide - narrow));
+    while (w > 62 && set(w) > room) w = Math.max(62, w - 2);
   }
   $effect(() => { name; box; fit(); });
   $effect(() => { document.fonts.ready.then(fit); });

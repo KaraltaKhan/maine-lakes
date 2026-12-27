@@ -4,8 +4,8 @@
   let { ll, parts, directions = false }: { ll: LatLng; parts: (string | undefined | false)[]; directions?: boolean } = $props();
   const where = $derived(ll.map(n => n.toFixed(5)).join(', '));
   async function copy() {
-    try { await navigator.clipboard.writeText(where); app.toast = `Copied ${where}`; }
-    catch { app.toast = `Could not copy. The coordinates are ${where}`; }
+    try { await navigator.clipboard.writeText(where); app.notify(`Copied ${where}`); }
+    catch { app.notify(`Could not copy. The coordinates are ${where}`); }
   }
   function show() { if (app.snap === 'full') app.snap = 'half'; app.goTo([ll[1], ll[0]]); }
 </script>

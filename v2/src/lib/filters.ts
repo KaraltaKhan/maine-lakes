@@ -23,23 +23,24 @@ const hasFish = (have: number[], f: Filters) =>
 const shared = (w: Lake | River, f: Filters) =>
   (!f.county || w.cty.includes(f.county)) && (!f.launch || !!w.launch) && (!f.stocked || (w.stocked ?? 0) >= f.stocked);
 
-export function lakePasses(l: Lake, f: Filters): boolean {
-  return !riverOnly(f) && !f.off.includes(l.cat) && shared(l, f)
+export function lakePasses(l: Lake, f: Filters, isRiverOnly = riverOnly(f)): boolean {
+  return !isRiverOnly && !f.off.includes(l.cat) && shared(l, f)
     && hasFish(f.principal ? l.pr : l.sp, f)
     && (!f.minAcres || (l.size ?? 0) >= f.minAcres)
     && (!f.minDepth || (l.depth ?? 0) >= f.minDepth)
-    && (!f.clean || l.inv === 'Not infested') && (!f.clear || !!l.clear) && (!f.heritage || !!l.heritage);
+    && (!f.clean || l.inv === 'Not infested' || l.inv === 'Eradicated') && (!f.clear || !!l.clear) && (!f.heritage || !!l.heritage);
 }
-export function riverPasses(r: River, f: Filters): boolean {
-  return !lakeOnly(f) && !f.off.includes('rivers') && shared(r, f) && hasFish(r.sp, f)
+export function riverPasses(r: River, f: Filters, isLakeOnly = lakeOnly(f)): boolean {
+  return !isLakeOnly && !f.off.includes('rivers') && shared(r, f) && hasFish(r.sp, f)
     && (!f.book || !!r.book) && (!f.regs || !!r.regs) && (!f.dam || !!r.dam);
 }
 /* Rivers with no fishing information stay out of the way unless asked for. A search always finds them. */
 export const isQuiet = (r: River, f: Filters) => !r.tier && !f.allRivers && !(f.dam && r.dam) && !(f.launch && r.launch);
 
 export function select(lakes: Lake[], rivers: River[], f: Filters, hits: Map<string, number> | null) {
-  const l = lakes.filter(x => lakePasses(x, f) && (!hits || hits.has(x.id)));
-  const r = rivers.filter(x => riverPasses(x, f) && (hits ? hits.has(x.id) : !isQuiet(x, f)));
+  const isLakeOnly = lakeOnly(f), isRiverOnly = riverOnly(f);
+  const l = isRiverOnly ? [] : lakes.filter(x => lakePasses(x, f, false) && (!hits || hits.has(x.id)));
+  const r = isLakeOnly ? [] : rivers.filter(x => riverPasses(x, f, false) && (hits ? hits.has(x.id) : !isQuiet(x, f)));
   if (hits) {
     const best = (a: Lake | River, b: Lake | River) => hits.get(b.id)! - hits.get(a.id)!;
     l.sort(best); r.sort(best);

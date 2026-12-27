@@ -1,6 +1,6 @@
 <script lang="ts">
   import { app, type BaseId } from '../lib/app.svelte';
-  import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, plural, STOCKING_FROM, type Category } from '../lib/data';
+  import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, plural, type Category } from '../lib/data';
   import type { Kind } from '../lib/filters';
   import { BASES } from '../lib/style';
   import Icon from './Icon.svelte';
@@ -12,6 +12,8 @@
     'Smallmouth bass', 'Largemouth bass', 'Chain pickerel', 'Northern pike', 'White perch', 'Yellow perch', 'Black crappie', 'Muskellunge'];
   const section = $derived(app.section ?? 'explore'); /* the desktop column is never empty */
   const f = $derived(app.filters), m = $derived(app.matches);
+  let bodyEl = $state<HTMLDivElement>();
+  $effect(() => { section; if (bodyEl) bodyEl.scrollTop = 0; });
 
   const counts = $derived(app.counts);
   /* the main game fish, then anything else reported in several rivers */
@@ -54,7 +56,7 @@
   {#if app.active.length}
     <div class="tokens">{#each app.active as t (t.label)}<button class="token" aria-label="Remove filter: {t.label}" onclick={t.off}>{t.label}<Icon name="x" /></button>{/each}<button class="linkbtn" onclick={() => app.reset()}>Clear all</button></div>
   {/if}
-  <div class={['panel__body', section === 'explore' && 'is-explore']}>
+  <div class={['panel__body', section === 'explore' && 'is-explore']} bind:this={bodyEl}>
     {#if section === 'explore'}
       <select class={['county', f.county && 'is-on']} aria-label="County" value={f.county} onchange={e => app.setCounty(e.currentTarget.value)}>
         <option value="">All of Maine</option>{#each COUNTIES as c}<option value={c}>{c} County</option>{/each}</select>
@@ -63,7 +65,7 @@
         <button aria-pressed={app.list === 'rivers'} onclick={() => app.list = 'rivers'}>Rivers <small>{fmt(m.rivers.length)}</small></button>
       </div>
       {#if app.list === 'lakes'}
-        <details class="more"><summary>More lake filters<Icon name="down" /></summary>
+        <details class="more" open={!!(f.minAcres || f.minDepth || f.clean || f.clear)}><summary>More lake filters<Icon name="down" /></summary>
           {@render pick('Size', f.minAcres, n => f.minAcres = n, [[0, 'Any'], ...NUMBER_OPTIONS.minAcres])}
           {@render pick('Max depth', f.minDepth, n => f.minDepth = n, [[0, 'Any'], ...NUMBER_OPTIONS.minDepth])}
           <Switch label="No invasive plants" on={f.clean} set={v => f.clean = v} />
@@ -72,7 +74,7 @@
         <p class="note">{m.lakes.length ? `${fmt(Math.round(m.lakes.reduce((n, l) => n + (l.size ?? 0), 0)))} acres.${deepest ? ` Deepest: ${fmt(deepest)} ft.` : ''}` : app.index ? 'No lakes match. Try another name or reset the filters.' : 'Loading lakes…'}</p>
         <WaterList items={m.lakes} label="Lakes" />
       {:else}
-        <details class="more"><summary>More river filters<Icon name="down" /></summary>
+        <details class="more" open={!!(f.allRivers || f.book || f.regs)}><summary>More river filters<Icon name="down" /></summary>
           <Switch label="Include rivers with no fishing information" on={f.allRivers} set={v => f.allRivers = v} />
           <Switch label="Has fishing-guide notes (book)" on={f.book} set={v => f.book = v} />
           <Switch label="Has special regulations" on={f.regs} set={v => f.regs = v} />
@@ -85,7 +87,7 @@
         <div class="seg"><button aria-pressed={!f.all} onclick={() => f.all = false}>Any selected</button><button aria-pressed={f.all} onclick={() => f.all = true}>All selected</button></div>
         <div class="colhead"><span>Fish</span><span>Lakes</span><span>Rivers</span></div>
         {#each fish as i (i)}{@render species(i)}{/each}
-        <details class="more"><summary>More fish<Icon name="down" /></summary>{#each rest as i (i)}{@render species(i)}{/each}</details>
+        <details class="more" open={rest.some(i => f.species.includes(i))}><summary>More fish<Icon name="down" /></summary>{#each rest as i (i)}{@render species(i)}{/each}</details>
       </div>
       <div class="group"><h3>Fisheries</h3>
         <Switch label="Selected fish are a principal fishery" disabled={!f.species.length} on={f.principal} set={v => f.principal = v} />

@@ -66,6 +66,13 @@ export async function loadDetail(w: Water): Promise<LakeDetail | RiverDetail> {
 export const AS_OF = '2026-12-25';
 export const RULES_YEAR = 2026;
 export const STOCKING_FROM = 2010;
+export const LAWBOOK_URL = 'https://www1.maine.gov/ifw/docs/25-MDIFW-23-FISHING-LAWBOOK-2026.pdf';
+export const fmtDate = (iso: string | undefined) => {
+  if (!iso) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return iso;
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+};
 export const NUMBER_OPTIONS = {
   stocked: [[2025, 'Since 2025'], [2022, 'Since 2022'], [STOCKING_FROM, `Ever (${STOCKING_FROM}+)`]],
   minAcres: [[50, '50+ acres'], [100, '100+ acres'], [500, '500+ acres'], [1000, '1,000+ acres'], [5000, '5,000+ acres']],

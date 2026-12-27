@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import type { Index, Lake, River } from './data';
+import { describe, expect, it, vi } from 'vitest';
+import { fmtDate, type Index, type Lake, type River } from './data';
 import { noFilters, select, type Filters } from './filters';
 import { buildSearch } from './search';
+import { loadBase, viewFilters } from './style';
 import { fromParams, toParams } from './url';
 
 const species = ['Brook trout', 'Lake trout', 'Smallmouth bass'];
@@ -36,6 +37,15 @@ describe('filters', () => {
     expect(run({ species: [0, 1], all: true })[0]).toEqual(['390']);
     expect(run({ species: [0], principal: true })).toEqual([[], []]);
   });
+  it('treats Eradicated lakes as passing the no-invasive-plants filter', () => {
+    const sample = [
+      lake('1', 'Clean', { inv: 'Not infested' }),
+      lake('2', 'Cleared', { inv: 'Eradicated' }),
+      lake('3', 'Infested', { inv: 'Infested' }),
+      lake('4', 'Unknown'),
+    ];
+    expect(select(sample, [], { ...noFilters(), clean: true }, null).lakes.map(l => l.id)).toEqual(['1', '2']);
+  });
 });
 describe('search', () => {
   it('finds rivers that are hidden by default', () => expect(run({}, 'chemquasabamticook')).toEqual([[], ['MS2']]));
@@ -59,4 +69,35 @@ describe('address', () => {
     expect(fromParams('?lake=0000&minAcres=250&principal=1', species)).toEqual({ filters: noFilters(), query: '', id: null });
   });
   it('ignores nonsense', () => expect(fromParams('?species=shark&county=mars&stocked=x&off=zzz', species)).toEqual({ filters: noFilters(), query: '', id: null }));
+});
+describe('style & helpers', () => {
+  it('omits selected id from list filters when already matched', () => {
+    const f = viewFilters({
+      lakes: ['390', '13'], rivers: 'tier', few: false, county: '',
+      selected: '390', selectedInLakes: true, selectedInRivers: false,
+      marks: { labels: true, sites: true, sections: true, dams: true },
+    });
+    expect(f['atlas-lake-fill']).toEqual(['match', ['get', 'id'], ['390', '13'], true, false]);
+    expect(JSON.stringify(f['atlas-dot'])).not.toContain('["==",["get","id"],"390"]');
+    expect(JSON.stringify(f['atlas-label'])).not.toContain('["==",["get","id"],"390"]');
+    expect(JSON.stringify(f['atlas-sites'])).not.toContain('["==",["get","owner"],"390"]');
+  });
+  it('keeps fallback blank style free of remote glyphs URL', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const orig = globalThis.fetch;
+    globalThis.fetch = vi.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch;
+    try {
+      const res = await loadBase('field');
+      expect(res.ok).toBe(false);
+      expect(res.style.glyphs).toBeUndefined();
+    } finally {
+      globalThis.fetch = orig;
+      warn.mockRestore();
+    }
+  });
+  it('formats ISO stocking dates cleanly', () => {
+    expect(fmtDate('2026-12-10')).toBe('Dec 10, 2026');
+    expect(fmtDate('bad')).toBe('bad');
+    expect(fmtDate(undefined)).toBeNull();
+  });
 });

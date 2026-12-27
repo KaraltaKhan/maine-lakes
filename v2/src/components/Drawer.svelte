@@ -23,15 +23,15 @@
   const detail = $derived.by(() => { tries; return loadDetail(w); });
 
   const sub = $derived.by(() => {
-    const county = w.cty.length ? w.cty.join(' / ') + (w.cty.every(c => COUNTIES.includes(c)) ? ' County' : '') : '';
+    const county = w.cty.length ? w.cty.join(' / ') + (w.cty.every(c => COUNTIES.includes(c)) ? (w.cty.length > 1 ? ' Counties' : ' County') : '') : '';
     return [isLake(w) ? CATEGORIES[w.cat].one : 'River or stream', county, !isLake(w) && w.approx && 'position approximate'].filter(Boolean).join(', ');
   });
 
   /* give focus back to where it was when the drawer closes */
   let section: HTMLElement, from: HTMLElement | null = null;
   onMount(() => () => {
-    /* after the side column stops being inert; a list row that scrolled away hands over to the list */
-    queueMicrotask(() => (from?.isConnected ? from : document.querySelector<HTMLElement>('.vlist [tabindex="0"]') ?? document.getElementById('search'))?.focus({ preventScroll: true }));
+    /* after the side column stops being inert; on mobile fall back to the map so the keyboard stays hidden */
+    queueMicrotask(() => (from?.isConnected ? from : document.querySelector<HTMLElement>('.vlist [tabindex="0"]') ?? (app.mobile ? document.querySelector<HTMLElement>('#map canvas') : document.getElementById('search')))?.focus({ preventScroll: true }));
   });
   $effect.pre(() => {
     w;

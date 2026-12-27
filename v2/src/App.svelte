@@ -5,17 +5,17 @@
   import MapView from './components/MapView.svelte';
   import Panel from './components/Panel.svelte';
   import { app, type Section } from './lib/app.svelte';
-  import { COUNTIES } from './lib/data';
 
   const PARTS: [Section, string][] = [['explore', 'Waters'], ['species', 'Fish'], ['access', 'Access'], ['layers', 'Map']];
   let stageHeight = $state(600), drawerHeight = $state(0);
   let typed = $state(''), timer: ReturnType<typeof setTimeout> | undefined;
 
   app.load();
-  $effect(() => { typed = app.query; });
+  $effect(() => { clearTimeout(timer); typed = app.query; return () => clearTimeout(timer); });
   $effect(() => { app.writeUrl(); });
   $effect(() => { if (app.matches.rivers.some(r => !r.tier)) app.loadQuietGlyphs(); });
   $effect(() => {
+    app.toastId;
     if (!app.toast) return;
     const t = setTimeout(() => { app.toast = ''; }, 6000);
     return () => clearTimeout(t);
@@ -74,8 +74,8 @@
     {#if app.mobile && app.section}<Panel />{/if}
     {#if app.selected}<Drawer w={app.selected} {stageHeight} bind:height={drawerHeight} />{/if}
     {#if app.failed}<div class="failed" role="alert"><p>The lake and river data could not load.</p><button class="btn btn--solid" onclick={() => app.load()}>Try again</button></div>{/if}
+    {#if app.toast}{#key app.toastId}<div class="toast" role="status"><span>{app.toast}</span><button class="btn btn--icon" aria-label="Dismiss" onclick={() => app.toast = ''}><Icon name="x" /></button></div>{/key}{/if}
   </main>
   {#if app.mobile}{@render nav()}{/if}
 </div>
 <p class="sr" role="status">{app.summary}</p>
-{#if app.toast}<div class="toast" role="status"><span>{app.toast}</span><button class="btn btn--icon" aria-label="Dismiss" onclick={() => app.toast = ''}><Icon name="x" /></button></div>{/if}

@@ -5,7 +5,7 @@
     access: 'M3 13h18l-3 5H6zM11 13V3l7 7h-7M2 21.5c2-1 3-1 5 0s3 1 5 0 3-1 5 0 3 1 5 0',
     layers: 'M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5',
     search: 'M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.5L21 21',
-    down: 'M5 9l7 7 7-7', x: 'M5 5l14 14M19 5L5 19', collapse: 'M12 5l-7 7 7 7M20 5l-7 7 7 7', filter: 'M3 6h18M6 12h12M10 18h4',
+    down: 'M5 9l7 7 7-7', x: 'M5 5l14 14M19 5L5 19',
   };
   export type IconName = keyof typeof PATHS;
 </script>

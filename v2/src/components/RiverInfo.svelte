@@ -12,6 +12,8 @@
   const kept = $derived(names(s => s === PROTECTED));
   const dash = (v: string | number | undefined, unit = '') => v == null || v === '' ? 'n/a' : (typeof v === 'number' ? fmt(v) : v) + unit;
   const reported = $derived(names(s => s !== 'Stocked' && s !== PROTECTED)), stockedFish = $derived(names(s => s === 'Stocked'));
+  const sectionMeta = (s: NonNullable<RiverDetail['sections']>[number]) =>
+    [s.access && 'Access: ' + s.access, s.size && 'Size: ' + s.size, s.wading && 'Wading: ' + s.wading, s.boat && 'Boat: ' + s.boat, s.page && 'Book p. ' + s.page, s.maps && 'Atlas maps ' + s.maps].filter(Boolean).join('. ');
 </script>
 
 <div class="part" id="part-fish">
@@ -31,10 +33,12 @@
   {#each d.sites ?? [] as s}<SiteRow ll={s.ll} parts={[s.kind, s.town, s.info]} directions />
   {:else}<p>No public access point is listed in the state data. Private, town or unimproved access may still exist.</p>{/each}
   {#if d.sections?.length}<Sec title="Book river sections">
-    {#each d.sections as s}<SiteRow ll={s.ll} parts={[s.name, s.species, s.season]} />
-      {#if s.notes}<p>{s.notes}</p>{/if}
-      <p class="note">{[s.access && 'Access: ' + s.access, s.size && 'Size: ' + s.size, s.wading && 'Wading: ' + s.wading, s.boat && 'Boat: ' + s.boat, s.page && 'Book p. ' + s.page, s.maps && 'Atlas maps ' + s.maps].filter(Boolean).join('. ')}</p>
-      {#if s.changed}<p class="warn">{s.changed}</p>{/if}{/each}
+    {#each d.sections as s}
+      <div class="site-group"><SiteRow ll={s.ll} parts={[s.name, s.species, s.season]} />
+        {#if s.notes}<p>{s.notes}</p>{/if}
+        {#if sectionMeta(s)}<p class="note">{sectionMeta(s)}</p>{/if}
+        {#if s.changed}<p class="warn">{s.changed}</p>{/if}
+      </div>{/each}
     <p class="warn">These notes come from an old printed guide. Access, seasons and dams may have changed.</p>
     <p class="note">Section points are estimated on the river line, not surveyed fishing spots.</p></Sec>{/if}
   {#if d.dams?.length}<Sec title="Dams on this river">

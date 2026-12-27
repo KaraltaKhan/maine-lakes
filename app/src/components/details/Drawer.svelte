@@ -81,9 +81,10 @@
     <div class="dtabs" role="tablist" aria-label="Water information" onkeydown={tabKey}>{#each TABS as t, i}<button role="tab" aria-selected={app.tab === i} tabindex={app.tab === i ? 0 : -1} onclick={() => app.tab = i}>{t}</button>{/each}</div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="drawerbody" role="tabpanel" tabindex="0" aria-label={TABS[app.tab]} bind:this={body}>
-      {#await detail}<p class="sub">Loading details…</p>
+      <!-- start afresh for each water, so one is never shown with another's details -->
+      {#key w}{#await detail}<p class="sub">Loading details…</p>
       {:then d}{#if isLake(w)}<LakeInfo {w} d={d as LakeDetail} />{:else}<RiverInfo {w} d={d as RiverDetail} />{/if}
-      {:catch}<Warning title="Water details unavailable"><p>The details and rules for this water could not load. Do not take that to mean there are none.</p><p><Ext href={LAWS_URL}>Check current Maine laws</Ext></p><button class="outline" onclick={() => tries++}>Try again</button></Warning>{/await}
+      {:catch}<Warning title="Water details unavailable"><p>The details and rules for this water could not load. Do not take that to mean there are none.</p><p><Ext href={LAWS_URL}>Check current Maine laws</Ext></p><button class="outline" onclick={() => tries++}>Try again</button></Warning>{/await}{/key}
     </div>
   {/if}
 </div>

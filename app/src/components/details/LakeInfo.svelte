@@ -1,10 +1,11 @@
 <script lang="ts">
   import { app } from '../../lib/app.svelte';
-  import { AS_OF, CATEGORIES, fmt, fmtAcres, midas, type Lake, type LakeDetail } from '../../lib/data';
+  import { AS_OF, CATEGORIES, colorOf, fmt, fmtAcres, midas, type Lake, type LakeDetail } from '../../lib/data';
   import Ext from '../ui/Ext.svelte';
   import Group from '../ui/Group.svelte';
   import Icon from '../ui/Icon.svelte';
   import Regs from './Regs.svelte';
+  import Shape from './Shape.svelte';
   import SiteRow from './SiteRow.svelte';
   import Stats from '../ui/Stats.svelte';
   import Stocking from './Stocking.svelte';
@@ -26,6 +27,7 @@
   {#if w.aka?.length}<p class="sub alias">Also known as {w.aka.join(', ')}</p>{/if}
   {#if closed}<Warning title="Closed to all fishing"><p>The 2026 law book lists {w.name} as closed to all fishing.</p></Warning>{/if}
   {#if d.invStatus === 'Infested'}<Warning title="Infested with invasive plants{d.invPresent ? ': ' + d.invPresent : ''}"><p>Clean, drain and dry your boat and gear before you leave.</p></Warning>{/if}
+  {#if d.outline}<Shape o={d.outline} name={w.name} color={colorOf(w)} />{/if}
   <Stats items={[['Surface area', d.acres == null ? null : fmtAcres(d.acres) + ' ac'], ['Max depth', num(d.max, 'ft')], ['Mean depth', num(d.mean, 'ft')], ['Elevation', num(d.elev, 'ft')]]} />
   <div class="detailgrid">
     <div><Group title="Principal game fish"><Tokens list={main} empty="No principal fishery is named in the MDIFW data." /></Group>

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { app } from '../../lib/app.svelte';
-  import { AS_OF, fmt, type River, type RiverDetail } from '../../lib/data';
+  import { AS_OF, colorOf, fmt, type River, type RiverDetail } from '../../lib/data';
   import Group from '../ui/Group.svelte';
   import Regs from './Regs.svelte';
+  import Shape from './Shape.svelte';
   import SiteRow from './SiteRow.svelte';
   import Stats from '../ui/Stats.svelte';
   import Stocking from './Stocking.svelte';
@@ -23,6 +24,7 @@
 
 {#if app.tab === 0}
   {#if closed}<Warning title="Closed to all fishing"><p>The 2026 law book lists {w.name} as closed to all fishing.</p></Warning>{/if}
+  {#if d.outline}<Shape o={d.outline} line name={w.name} color={colorOf(w)} />{/if}
   <Stats items={[['Length', w.size == null ? null : w.size + ' mi'], ['Water class', d.wq?.split(' - ')[0]], ['Towns', towns.length || null], ['Dams', d.dams?.length ?? null]]} />
   <div style="margin-top:20px">
     <Group title="Fish reported"><Tokens list={reported} empty={w.tier ? 'No species list available.' : 'No fishing information yet.'} />

@@ -172,3 +172,10 @@ dialog.legal{width:min(940px,96vw);height:min(760px,90dvh);max-height:90dvh;over
 .legalbody a{color:var(--blue)}
 @media(max-height:760px) and (min-width:1025px){#list{--row:68px}}
 @media(max-width:1024px){#drawer .handle{touch-action:none}}
+/* the outline that draws itself when a water opens (Shape.svelte) */
+.outlined{float:left;width:clamp(150px,22%,230px);margin:0 30px 18px 0}.drawn{height:150px;padding:2px}
+.drawn svg{display:block;width:100%;height:100%;overflow:visible;fill:var(--color);fill-rule:evenodd;stroke:var(--color);stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:draw 1.4s ease-in-out .15s both}.drawn svg.line{fill:none}
+@keyframes draw{0%{stroke-dashoffset:1;fill-opacity:0}70%{stroke-dashoffset:0;fill-opacity:0}100%{stroke-dashoffset:0;fill-opacity:1}}
+.truescale{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.8rem;color:var(--muted)}.truescale span{height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px}
+.outlined~.detailgroup{clear:left}.outlined~div>.detailgroup{clear:left}.outlined~div>.detailgroup:first-child{clear:none;display:flow-root}
+@media(max-width:1024px){.outlined{width:106px;margin:0 16px 12px 0}.drawn{height:104px}.outlined+.stats{display:grid;grid-template-columns:1fr 1fr}.outlined+.stats>div:nth-child(odd){border:0;padding-left:0}.outlined~.detailgrid,.outlined~div,.outlined~div>.detailgroup:first-child{clear:left}}

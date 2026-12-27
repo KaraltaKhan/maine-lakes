@@ -9,11 +9,12 @@ npm install
 npm run dev      # converts the data, then serves with live reload
 npm run build    # static site in dist/, for any web host
 npm run site     # builds, then copies the site to the top folder for GitHub Pages
-npm test         # logic and component tests
+npm test         # converts the data, then all tests
+npm run test:unit # logic and component tests only, no data needed
 npm run check    # types
 ```
 
-- `scripts/build-data.mjs`: converts `../source-data/` into `public/data/`, and stops if it finds duplicate ids, waters outside Maine or unknown rule codes.
+- `scripts/build-data.mjs`: converts `../source-data/` into `public/data/`, and stops if it finds duplicate ids, waters outside Maine, unknown rule codes, a launch or dam more than 5 km from its water, or a change to the reviewed list of waters closed all year.
 - `src/App.svelte`: the page frame: header, search, sidebar and keyboard shortcuts.
 - `src/components/`
   - `MapView.svelte`, `Dialogs.svelte`, `CookieBar.svelte`: the map with its buttons, the pop-up windows, the cookie choice.
@@ -41,6 +42,9 @@ The data is in `../source-data/`.
 | `streams_data.js` | river and stream records | `build_streams.py`, from a spreadsheet |
 | `streams_shapes.js` | river lines, by stream id | `build_streams.py` |
 | `reg_codes.js` | MDIFW 2026 rule code key | `build_streams.py` |
+| `law_pages.js` | law book PDF page of each water's entry | added by hand |
+| `law_notes.js` | doubts about which water a rule covers | added by hand |
+| `lakes_stocking.js` | lake stocking by species | added by hand |
 
 Neither script nor any spreadsheet is in this project, and `scripts/build-data.mjs` only converts these files. Until the generators are recovered, correct a wrong value in `source-data/`, even where its header says not to, and check it against the official source.
 

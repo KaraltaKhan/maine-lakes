@@ -4,6 +4,7 @@
   import { fmt, LAWS_URL } from '../lib/data';
   import { LEGAL } from '../lib/legal';
   import { clearStored, gpc, privacy, setConsent, stored } from '../lib/prefs.svelte';
+  import Check from './ui/Check.svelte';
   import Ext from './ui/Ext.svelte';
   import Icon from './ui/Icon.svelte';
 
@@ -16,12 +17,19 @@
     else if (!app.dialog && el.open) el.close();
   });
   $effect(() => { page; body?.scrollTo(0, 0); });
-  async function copy() {
-    try { await navigator.clipboard.writeText(location.href); app.dialog = null; app.notify('Link copied'); }
-    catch { el.querySelector('input')?.select(); }
+  /* is the map still centered about where My location found you? The address holds #zoom/lat/lng */
+  const near = $derived.by(() => {
+    if (app.dialog !== 'share' || !app.located) return false;
+    const [, lat, lng] = location.hash.slice(1).split('/').map(Number);
+    return Math.abs(lng - app.located[0]) < .03 && Math.abs(lat - app.located[1]) < .02;
+  });
+  const link = $derived(app.dialog === 'share' ? app.shareUrl(!near) : '');
+  async function copy(url: string) {
+    try { await navigator.clipboard.writeText(url); app.dialog = null; app.notify('Link copied'); }
+    catch { const input = el.querySelector('input'); if (input) { input.value = url; input.select(); } }
   }
-  function choose(on: boolean) { setConsent(on); app.dialog = null; app.notify(on ? 'Map preferences will be remembered' : 'Optional storage is off'); }
-  function forget() { clearStored(); app.dialog = null; app.notify('Saved choices deleted'); }
+  function choose(on: boolean) { const ok = setConsent(on); app.dialog = null; app.notify(!ok ? 'Not saved. This browser is blocking storage.' : on ? 'Map preferences will be remembered' : 'Optional storage is off'); }
+  function forget() { const ok = clearStored(); app.dialog = null; app.notify(ok ? 'Saved choices deleted' : 'Not deleted. This browser is blocking storage.'); }
   function download() {
     const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(stored(), null, 2)], { type: 'application/json' }));
     a.href = url; a.download = 'maine-lakes-my-data.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -46,12 +54,16 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_click_events_have_key_events (its links and buttons take the keys) -->
         <div id="legalbody" class="legalbody" role="tabpanel" tabindex="0" bind:this={body} onclick={inside}><h3>{LEGAL[page][0]}</h3>{@html LEGAL[page][1]}</div>
       {:else if app.dialog === 'share'}
-        <p>This link opens the same map view, water, search and filters.</p><input readonly aria-label="Atlas link" value={location.href}><p></p>
-        <button class="primary wide" onclick={copy}><Icon name="Copy" />Copy link</button>
+        {#if near}
+          <div class="warning"><p>The map is centered near your location. A link with the map position shows others where that is.</p></div>
+        {:else}<p>This link opens the same map view, water, search and filters.</p>{/if}
+        <input readonly aria-label="Atlas link" value={link}><p></p>
+        <button class="primary wide" onclick={() => copy(link)}><Icon name="Copy" />{near ? 'Copy link without map position' : 'Copy link'}</button>
+        {#if near}<p></p><button class="outline wide" onclick={() => copy(app.shareUrl(true))}>Include map position</button>{/if}
       {:else if app.dialog === 'cookies'}
         <p>Change this at any time. Rejecting optional storage does not limit the atlas.</p>
         <div class="ckrow"><div>Essential<span>Always on</span></div><p>Remembers the choice you make here for up to six months.</p></div>
-        <div class="ckrow"><label>Map preferences<input type="checkbox" role="switch" bind:checked={keep}></label><p>Remembers your map style and visible layers on this device.</p></div>
+        <div class="ckrow"><label>Map preferences<input type="checkbox" role="switch" bind:checked={keep}></label><p>Remembers your map style, visible layers and the / key setting on this device.</p></div>
         <div class="ckrow"><div>Analytics<span>Not used</span></div></div><div class="ckrow"><div>Advertising, sale or sharing<span>Not used</span></div></div>
         <p class="ckstatus">{privacy.consent ? `Optional storage is ${privacy.consent.prefs ? 'on' : 'off'}. Chosen ${new Date(privacy.consent.at).toLocaleDateString('en-US', { dateStyle: 'long' })}.` : 'No choice saved. Optional storage is off.'}{gpc ? ' Global Privacy Control detected: opt-out request honored.' : ''}</p>
         <div class="choices"><button onclick={() => choose(false)}>Reject optional</button><button onclick={() => choose(true)}>Accept optional</button><button onclick={() => choose(keep)}>Save choices</button></div><p></p>
@@ -62,7 +74,8 @@
         <h3>Data and map credits</h3>
         <p>Lakes, rivers, invasive plants, dams and water classes from Maine DEP; fish, stocking and rules from Maine IFW; stream habitat from Maine DMR; launches from the Maine GeoLibrary. River lengths and county boundaries are approximate.</p>
         <p>Roads and coastline © <Ext href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</Ext>, by <Ext href="https://openfreemap.org">OpenFreeMap</Ext> and <Ext href="https://www.openmaptiles.org/">OpenMapTiles</Ext>. Satellite imagery from <Ext href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</Ext>. Terrain by <Ext href="https://registry.opendata.aws/terrain-tiles/">Mapzen via AWS</Ext>, using USGS and SRTM elevation data. Town labels from USGS GNIS.</p>
-        <p>Use / to search. Focus the map to pan with the arrow keys and zoom with + or −. Use Escape to close a panel.</p>
+        <Check sw label="Press / to search" on={app.slash} set={v => app.slash = v} />
+        <p>{app.slash ? 'Use / to search. ' : ''}Focus the map to pan with the arrow keys and zoom with + or −. Use Escape to close a panel.</p>
       {/if}
     </div>
   {/if}

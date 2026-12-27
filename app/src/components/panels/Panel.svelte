@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { app, type BaseId, type Sort } from '../../lib/app.svelte';
   import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, type Category, type Water } from '../../lib/data';
   import { lakeOnly, riverOnly } from '../../lib/filters';
@@ -13,7 +14,18 @@
   const TITLES = { explore: 'Explore waters', species: 'Species', access: 'Access', layers: 'Layers', more: 'More' };
   const f = $derived(app.filters), m = $derived(app.matches), section = $derived(app.section);
   const hasBook = $derived(!!app.index?.rivers.some(r => r.book)); /* the build can leave the guide book out */
-  let more = $state(false), quick = $state(0);
+  let more = $state(false), quick = $state(0), aside: HTMLElement;
+  $effect(() => { app.resets; more = false; });
+  /* opening the panel moves focus into it; closing it gives focus back to its button */
+  $effect(() => {
+    section;
+    const a = document.activeElement;
+    if (a?.matches('.navtab,#peek') || (app.mobile && a === document.body)) aside.focus({ preventScroll: true });
+  });
+  onMount(() => () => {
+    const s = app.section;
+    queueMicrotask(() => { if (!app.panelOpen && !app.selected && !app.filtersOpen && document.activeElement === document.body) document.querySelector<HTMLElement>(`#nav-${s}`)?.focus(); });
+  });
 
   const river = $derived(app.list === 'rivers');
   const found = $derived<Water[]>(river ? m.rivers : m.lakes);
@@ -34,7 +46,7 @@
   <p class="sub">Dams appear from zoom 10 and launches from 11. Zoom in, or select a water to see its own.</p>
 {/snippet}
 
-<aside id="panel" aria-label={TITLES[section]}>
+<aside id="panel" aria-label={TITLES[section]} tabindex="-1" bind:this={aside}>
   <div class="grip"></div>
   <div class="panelhead"><h1>{TITLES[section]}</h1><button class="mclose iconbtn" aria-label="Close panel" title="Close panel" onclick={close}><Icon name="X" /></button></div>
   {#if section === 'explore'}

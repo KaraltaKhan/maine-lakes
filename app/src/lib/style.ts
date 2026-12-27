@@ -6,12 +6,12 @@ import far from '../assets/terrain-7.webp';
 import near from '../assets/terrain-10.webp';
 import mid from '../assets/terrain-9.webp';
 import towns from '../assets/towns.geojson?url';
-import { CATEGORIES, dataUrl, type Index } from './data';
+import { CATEGORIES, dataUrl, fetchWithin, type Index } from './data';
 
 const OFM = 'https://tiles.openfreemap.org/';
 const GOLD = '#ffc756', NAVY = '#143c50', PAPER = '#fffefa';
 /* fill and outline of the round site markers */
-const MARK = { sites: '#15394d', dams: '#8e5722', sections: '#205c4a' };
+export const MARK = { sites: '#15394d', dams: '#8e5722', sections: '#205c4a' };
 
 /* One palette per basemap, as in the original atlas. "wash" is laid over the terrain inside Maine and "out" outside it. */
 const FILL = { cold: '#62a7c9', warm: '#d7b45f', mixed: '#5f9d83', none: '#9baeb1' }, EDGE = { cold: '#2e7b9c', warm: '#a58030', mixed: '#2b7056', none: '#70878c' };
@@ -110,13 +110,16 @@ export function dissolve(outlines: Position[][]): Maine {
   };
   return { rings: rings.filter(r => !thin(r)), borders: [...borders, ...rings.filter(thin)] };
 }
-async function loadMaine() {
-  if (maine) return;
-  try {
-    const r = await fetch(dataUrl('counties.geojson'));
+/* kept once loaded; a failure is not kept, so the next try asks again */
+let counties: FeatureCollection | null = null, outlineRequest: Promise<void> | null = null;
+function loadMaine(): Promise<void> {
+  return outlineRequest ??= (async () => {
+    const r = await fetchWithin(dataUrl('counties.geojson'), 20000);
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    maine = dissolve(((await r.json()) as FeatureCollection).features.map(f => (f.geometry as { coordinates: Position[] }).coordinates));
-  } catch (e) { console.warn('state outline not loaded', e); }
+    const got = await r.json() as FeatureCollection;
+    maine = dissolve(got.features.map(f => (f.geometry as { coordinates: Position[] }).coordinates));
+    counties = got;
+  })().catch(e => { outlineRequest = null; console.warn('state outline not loaded', e); });
 }
 
 export const BASES: Record<BaseId, string> = { field: 'Field', topo: 'Topo', street: 'Street', satellite: 'Satellite', dark: 'Dark' };
@@ -148,20 +151,29 @@ function ground(id: BaseId, tiles: SourceSpecification): StyleSpecification {
   ] };
 }
 
-const fetched = new Map<BaseId, StyleSpecification>();
-/* Returns the basemap, or just its picture when the roads cannot load. */
-export async function loadBase(id: BaseId): Promise<{ style: StyleSpecification; ok: boolean }> {
-  const outline = loadMaine(), have = fetched.get(id);
-  if (have) { await outline; return { style: have, ok: true }; }
-  try {
-    const r = await fetch(OFM + 'planet');
+let roadRequest: Promise<SourceSpecification> | null = null;
+function roadTiles(): Promise<SourceSpecification> {
+  return roadRequest ??= (async (): Promise<SourceSpecification> => {
+    const r = await fetchWithin(OFM + 'planet', 20000);
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const got = await r.json();
-    await outline;
-    const style = ground(id, { type: 'vector', tiles: got.tiles, minzoom: got.minzoom, maxzoom: got.maxzoom });
-    fetched.set(id, style);
-    return { style, ok: true };
-  } catch (e) { console.warn('basemap not loaded', e); return { style: typeof document === 'undefined' ? { version: 8, sources: {}, layers: [] } : picture(id), ok: false }; }
+    return { type: 'vector', tiles: got.tiles, minzoom: got.minzoom, maxzoom: got.maxzoom };
+  })().catch(e => { roadRequest = null; throw e; });
+}
+
+export interface Base { style: StyleSpecification; ok: boolean; later?: Promise<Base> }
+/* Returns the basemap, or just its picture when the roads cannot load. After `wait` ms the picture
+   is returned at once, and `later` brings the whole basemap when it arrives. */
+export async function loadBase(id: BaseId, wait = 4000): Promise<Base> {
+  const plain = (): StyleSpecification => typeof document === 'undefined' ? { version: 8, sources: {}, layers: [] } : picture(id);
+  const outline = loadMaine();
+  const roads = roadTiles().then((tiles): Base => ({ style: ground(id, tiles), ok: true }),
+    (e): Base => { console.warn('basemap not loaded', e); return { style: plain(), ok: false }; });
+  const all = Promise.all([roads, outline]).then(([base]) => base);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const got = await Promise.race([all, new Promise<null>(done => { timer = setTimeout(done, wait, null); })]);
+  clearTimeout(timer);
+  return got ?? { style: plain(), ok: false, later: all };
 }
 
 export interface View {
@@ -365,7 +377,7 @@ export function compose(base: StyleSpecification, id: BaseId, v: View, index: In
     ] : [] } },
     [src('lakePoints')]: { type: 'geojson', data: lakePoints(index), promoteId: 'id', maxzoom: 13, buffer: 32 },
     [src('towns')]: { type: 'geojson', data: new URL(towns, document.baseURI).href, maxzoom: 12 },
-    [src('counties')]: { type: 'geojson', data: dataUrl('counties.geojson'), maxzoom: 12 },
+    [src('counties')]: { type: 'geojson', data: counties ?? dataUrl('counties.geojson'), maxzoom: 12 },
   };
   for (const s of POINT_SOURCES)
     sources[src(s)] = { type: 'geojson', data: dataUrl(s + '.geojson'), maxzoom: 13, buffer: 32, ...(s === 'riverPoints' ? { promoteId: 'id' } : {}) };

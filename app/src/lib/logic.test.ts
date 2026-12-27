@@ -56,6 +56,24 @@ describe('search', () => {
   it('ignores the words County and MIDAS', () => {
     expect(run({}, 'Piscataquis County')[0]).toEqual(['390']); expect(run({}, 'MIDAS 0390')[0]).toEqual(['390']);
   });
+  it('takes an ID to mean that water only', () => {
+    const waters = [lake('2', 'Indian Pond'), lake('2676', 'Tobey Pond 2'), lake('390', 'Moosehead Lake')];
+    const find = buildSearch({ species, lakes: waters, rivers: [river('MS0016', 'East Branch')], codes: {}, countyBox: {} } as unknown as Index);
+    const ids = (q: string) => [...find(q)!].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    expect(ids('MIDAS 2')).toEqual(['2']);
+    expect(ids('2')).toEqual(['2', '2676']);
+    expect(ids('ms0016')).toEqual(['MS0016']);
+    for (const q of ['0391', 'MIDAS 391', 'MS0000']) expect(ids(q)).toEqual([]);
+  });
+  it('keeps a named county to that county', () => {
+    expect(run({}, 'long pond Oxford County')[0]).toEqual(['13', '12']);
+    expect(run({}, 'long pond York County')).toEqual([[], []]);
+  });
+  it('answers a species name from the fish recorded, not from words in names', () => {
+    const find = buildSearch({ species, lakes, rivers: [river('MS9', 'Trout Brook')], codes: {}, countyBox: {} } as unknown as Index);
+    expect([...find('brook trout')!.keys()].sort()).toEqual(['13', '390']);
+    expect(find('bass')!.has('12')).toBe(true);
+  });
   it('knows local fish names', () => expect(run({}, 'togue')[0]).toEqual(['390']));
   it('puts the bigger of two same-named waters first', () => expect(run({}, 'long pond')[0]).toEqual(['13', '12']));
 });
@@ -67,6 +85,12 @@ describe('address', () => {
   it('leaves out flags that change nothing', () => {
     expect(toParams({ filters: { ...noFilters(), all: true, principal: true }, query: '', id: null }, species)).toBe('');
     expect(fromParams('?lake=0000&minAcres=250&principal=1', species)).toEqual({ filters: noFilters(), query: '', id: null });
+  });
+  it('reads links from the first atlas', () => {
+    const s = fromParams('?water=390&fish=Brook+trout%7CLake+trout&county=Oxford&list=river&l_base=Dark&l_dam=1', species);
+    expect(s).toMatchObject({ id: '390', base: 'dark', list: 'rivers', marks: { labels: true, dams: true } });
+    expect(s.filters).toMatchObject({ species: [0, 1], county: 'Oxford' });
+    expect(fromParams('?water=r0', species).id).toBeNull();
   });
   it('ignores nonsense', () => expect(fromParams('?species=shark&county=mars&stocked=x&off=zzz', species)).toEqual({ filters: noFilters(), query: '', id: null }));
 });

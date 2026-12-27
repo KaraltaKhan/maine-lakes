@@ -1,0 +1,2 @@
+// Doubts about which water a law book entry covers, keyed by MIDAS number or stream id.
+const LAW_NOTES={"541":"The law book does not say which of the two Coffin Ponds near Brunswick it means, so this entry is shown on both.","5876":"The law book does not say which of the two Coffin Ponds near Brunswick it means, so this entry is shown on both.","MS0508":"The law book entry covers T22 MD to Cherryfield. This stretch is in T34 MD, so ask a game warden whether it applies here."};

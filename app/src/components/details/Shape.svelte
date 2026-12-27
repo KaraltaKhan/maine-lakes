@@ -9,8 +9,9 @@
   const bar = $derived(o.mi > 0 ? STEPS.find(([mi]) => mi * pxPerMile <= Math.min(90, width * 0.4)) : undefined);
 </script>
 <div class="outlined" style:--color={color}>
-  <div class="drawn" bind:clientWidth={width} bind:clientHeight={height}>
-    {#key o}<svg class={{ line }} viewBox="0 0 {Math.max(o.w, 1)} {Math.max(o.h, 1)}" role="img" aria-label="Outline of {name}, north up"><path d={o.d} pathLength="1" stroke-width={(line ? 3 : 1.6) / scale} /></svg>{/key}
+  <div class="drawn">
+    <!-- measured inside the padding, so the scale bar matches the drawing -->
+    <div style="height:100%" bind:clientWidth={width} bind:clientHeight={height}>{#key o}<svg class={{ line }} viewBox="0 0 {Math.max(o.w, 1)} {Math.max(o.h, 1)}" role="img" aria-label="Outline of {name}, north up"><path d={o.d} pathLength="1" stroke-width={(line ? 3 : 1.6) / scale} /></svg>{/key}</div>
   </div>
   {#if bar}<p class="truescale"><span style:width="{bar[0] * pxPerMile}px"></span>{bar[1]}</p>{/if}
 </div>

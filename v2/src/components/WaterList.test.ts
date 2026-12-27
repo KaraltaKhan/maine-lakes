@@ -13,7 +13,7 @@ afterAll(() => { delete (HTMLElement.prototype as { clientHeight?: number }).cli
 beforeEach(() => {
   view = mount(WaterList, { target: document.body, props: { items, label: 'Lakes' } });
   flushSync();
-  box = document.querySelector<HTMLElement>('.vlist')!;
+  box = document.querySelector<HTMLElement>('#list')!;
   Object.defineProperty(box, 'scrollTop', { value: 0, writable: true });
 });
 afterEach(() => { unmount(view); document.body.innerHTML = ''; });

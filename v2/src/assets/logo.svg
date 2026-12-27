@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+<defs><clipPath id="rim"><circle cx="30" cy="30" r="26"/></clipPath><path id="tree" d="M0 0l-4 10 2-1-5 10 3-1-6 11h9v5h2v-5h9L4 18l3 1-5-10 2 1Z"/></defs>
+<circle cx="30" cy="30" r="28" fill="#15394D" stroke="#f7f6f0" stroke-width="2"/>
+<g clip-path="url(#rim)"><circle cx="40" cy="18.7" r="6.6" fill="#e7b553"/>
+<path d="M-1 34l19-13 4 2 8-6 12 10 4-3 15 9v5H0" fill="#95c2ce"/>
+<path d="M-2 34l25-5 6-5 5 4 5 1 11 5 10-2v8H0" fill="#366782"/>
+<g fill="#fcf9e9"><use href="#tree" transform="translate(17 8) scale(.93)"/><use href="#tree" transform="translate(6 17) scale(.7)"/><use href="#tree" transform="translate(26 21) scale(.53)"/><use href="#tree" transform="translate(51 18) scale(.68)"/>
+<path d="M0 35h60v4H0zm6 8h23l6 2H6zm29-1h21v2H40zM18 48h25l-6 2H16z"/></g>
+<path d="M-2 38h27l-4 2H0zM46 38h14v3H40" fill="#15394d"/>
+</g></svg>

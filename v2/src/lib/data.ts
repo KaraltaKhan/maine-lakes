@@ -68,6 +68,7 @@ export const RULES_YEAR = 2026;
 /* true once the calendar year in Maine is past the one the rules cover */
 export const rulesOutdated = (now = new Date()) => +now.toLocaleDateString('en-US', { year: 'numeric', timeZone: 'America/New_York' }) > RULES_YEAR;
 export const STOCKING_FROM = 2010;
+export const LAWS_URL = 'https://www.maine.gov/ifw/fishing-boating/fishing/laws-rules/index.html';
 export const LAWBOOK_URL = 'https://www1.maine.gov/ifw/docs/25-MDIFW-23-FISHING-LAWBOOK-2026.pdf';
 export const fmtDate = (iso: string | undefined) => {
   if (!iso) return null;
@@ -82,12 +83,13 @@ export const NUMBER_OPTIONS = {
 } satisfies Record<string, [number, string][]>;
 
 export const COUNTIES = ['Androscoggin', 'Aroostook', 'Cumberland', 'Franklin', 'Hancock', 'Kennebec', 'Knox', 'Lincoln', 'Oxford', 'Penobscot', 'Piscataquis', 'Sagadahoc', 'Somerset', 'Waldo', 'Washington', 'York'];
-export const CATEGORIES: Record<Category, { many: string; one: string; color: string }> = {
-  cold: { many: 'Coldwater fisheries', one: 'Coldwater fishery', color: '#1E56B0' },
-  warm: { many: 'Warmwater fisheries', one: 'Warmwater fishery', color: '#E3A712' },
-  mixed: { many: 'Mixed fisheries', one: 'Mixed fishery', color: '#1E7A5A' },
-  none: { many: 'No principal fishery', one: 'No principal fishery', color: '#5F6E7C' },
+export const CATEGORIES: Record<Category, { name: string; color: string }> = {
+  cold: { name: 'Coldwater', color: '#327da0' },
+  warm: { name: 'Warmwater', color: '#b18b34' },
+  mixed: { name: 'Mixed', color: '#28634b' },
+  none: { name: 'No principal fishery', color: '#74838a' },
 };
+export const sizeOf = (w: Water) => w.size == null ? '' : isLake(w) ? fmtAcres(w.size) + ' ac' : w.size + ' mi';
 export const colorOf = (w: Water) => isLake(w) ? CATEGORIES[w.cat].color : 'var(--river)';
 export const fmt = (n: number) => n.toLocaleString('en-US');
 /* one decimal under 10 acres; a tiny nonzero area never reads as 0.0, and 9.95+ reads as 10 */

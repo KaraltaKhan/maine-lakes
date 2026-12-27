@@ -1,122 +1,79 @@
 <script lang="ts">
-  import { app, type BaseId } from '../lib/app.svelte';
-  import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, plural, type Category } from '../lib/data';
-  import { lakeOnly, riverOnly, type Kind } from '../lib/filters';
+  import { app, type BaseId, type Sort } from '../lib/app.svelte';
+  import { CATEGORIES, COUNTIES, fmt, NUMBER_OPTIONS, type Category, type Water } from '../lib/data';
+  import { lakeOnly, riverOnly } from '../lib/filters';
   import { BASES } from '../lib/style';
+  import Check from './Check.svelte';
+  import Combo from './Combo.svelte';
+  import FishList from './FishList.svelte';
   import Icon from './Icon.svelte';
-  import Legal from './Legal.svelte';
-  import Switch from './Switch.svelte';
+  import More from './More.svelte';
   import WaterList from './WaterList.svelte';
 
-  const TITLES = { explore: 'Waters', species: 'Fish', access: 'Access', layers: 'Map' };
-  const FISH = ['Landlocked salmon', 'Brook trout', 'Lake trout', 'Brown trout', 'Rainbow trout', 'Splake', 'Arctic charr', 'Lake whitefish', 'Cusk',
-    'Smallmouth bass', 'Largemouth bass', 'Chain pickerel', 'Northern pike', 'White perch', 'Yellow perch', 'Black crappie', 'Muskellunge'];
-  const section = $derived(app.section ?? 'explore'); /* the desktop column is never empty */
-  const f = $derived(app.filters), m = $derived(app.matches);
-  let bodyEl = $state<HTMLDivElement>();
-  $effect(() => { section; if (bodyEl) bodyEl.scrollTop = 0; });
-
-  const counts = $derived(app.counts);
+  const TITLES = { explore: 'Explore waters', species: 'Species', access: 'Access', layers: 'Layers', more: 'More' };
+  const f = $derived(app.filters), m = $derived(app.matches), section = $derived(app.section);
   const hasBook = $derived(!!app.index?.rivers.some(r => r.book)); /* the build can leave the guide book out */
-  /* the main game fish, then anything else reported in several rivers */
-  const fish = $derived.by(() => {
-    const names = app.index?.species ?? [];
-    const main = FISH.map(n => names.indexOf(n)).filter(i => i >= 0);
-    const extra = names.map((_, i) => i).filter(i => (counts.rivers[i] ?? 0) >= 3 && !main.includes(i) && !/^atlantic/i.test(names[i]));
-    return [...main, ...extra.sort((a, b) => counts.rivers[b] - counts.rivers[a])];
-  });
-  /* every other species, most widespread first */
-  const rest = $derived.by(() => {
-    const total = (i: number) => (counts.lakes[i] ?? 0) + (counts.rivers[i] ?? 0);
-    return (app.index?.species ?? []).map((_, i) => i).filter(i => total(i) && !fish.includes(i)).sort((a, b) => total(b) - total(a));
-  });
-  const nameOf = (i: number) => app.index!.species[i] === 'Bass' ? 'Bass (kind not recorded)' : app.index!.species[i];
+  let more = $state(false), quick = $state(0);
+
+  const river = $derived(app.list === 'rivers');
+  const found = $derived<Water[]>(river ? m.rivers : m.lakes);
+  const total = $derived(found.reduce((n, w) => n + (w.size ?? 0), 0));
   const deepest = $derived(m.lakes.reduce((n, l) => Math.max(n, l.depth ?? 0), 0));
-  const setOff = (k: Kind, show: boolean) => { f.off = show ? f.off.filter(x => x !== k) : [...f.off, k]; };
-  function close() { const s = app.section; app.section = null; document.querySelector<HTMLElement>(`#nav-${s}`)?.focus(); }
+  const SORTS = $derived<[Sort, string][]>([['size', river ? 'Longest first' : 'Largest first'], ['az', 'Name A–Z'], ...(river ? [] : [['depth', 'Deepest first'] as [Sort, string]]), ...(app.query.trim() ? [['best', 'Best match'] as [Sort, string]] : [])]);
+  const sort = $derived(SORTS.some(([s]) => s === app.sort) ? app.sort : 'size');
+  const items = $derived(sort === 'best' ? found : [...found].sort(sort === 'az' ? (a, b) => a.name.localeCompare(b.name)
+    : sort === 'depth' ? (a, b) => ((b as { depth?: number }).depth ?? 0) - ((a as { depth?: number }).depth ?? 0) : (a, b) => (b.size ?? 0) - (a.size ?? 0)));
+  function close() { const s = section; app.panelOpen = false; document.querySelector<HTMLElement>(`#nav-${s}`)?.focus(); }
+  function results() { app.section = 'explore'; app.panelOpen = !app.mobile; app.zoomToMatches(); }
 </script>
 
-{#snippet pick(label: string, value: number, set: (n: number) => void, options: [number, string][])}
-  <label class="pick"><span>{label}</span>
-    <select {value} onchange={e => set(+e.currentTarget.value)}>{#each options as [v, t]}<option value={v}>{t}</option>{/each}</select>
-  </label>
-{/snippet}
-{#snippet species(i: number)}
-  <button class="opt" aria-pressed={f.species.includes(i)} onclick={() => app.toggleSpecies(i)}>
-    <span class="opt__mark"></span><span>{nameOf(i)}</span>
-    <span class="opt__n">{fmt(counts.lakes[i] ?? 0)}<span class="sr"> lakes</span></span><span class="opt__n">{fmt(counts.rivers[i] ?? 0)}<span class="sr"> rivers</span></span>
-  </button>
-{/snippet}
-{#snippet markSwitches()}
-  <Switch label="Boat launches" on={app.marks.sites} set={v => app.marks.sites = v} color="var(--ink)" mark="sw--dot" />
-  {#if hasBook}<Switch label="River sections (book)" on={app.marks.sections} set={v => app.marks.sections = v} color="var(--ink)" mark="sw--ring" />{/if}
-  <Switch label="Dams" on={app.marks.dams} set={v => app.marks.dams = v} color="var(--dam)" mark="sw--dot" />
+{#snippet markers()}
+  <Check sw label="Boat launches" on={app.marks.sites} set={v => app.marks.sites = v} />
+  {#if hasBook}<Check sw label="River sections" on={app.marks.sections} set={v => app.marks.sections = v} />{/if}
+  <Check sw label="Dams" on={app.marks.dams} set={v => app.marks.dams = v} />
+  <p class="sub">Dams appear from zoom 10 and launches from 11. Zoom in, or select a water to see its own.</p>
 {/snippet}
 
-<section class="panel" id="panel" aria-labelledby="panelTitle">
-  <div class="panel__head mobile-only"><h2 id="panelTitle">{TITLES[section]}</h2><button class="btn btn--icon" aria-label="Close panel" onclick={close}><Icon name="x" /></button></div>
-  {#if app.active.length}
-    <div class="tokens">{#each app.active as t (t.label)}<button class="token" aria-label="Remove filter: {t.label}" onclick={t.off}>{t.label}<Icon name="x" /></button>{/each}<button class="linkbtn" onclick={() => app.reset()}>Clear all</button></div>
-  {/if}
-  <div class={['panel__body', section === 'explore' && 'is-explore']} bind:this={bodyEl}>
-    {#if section === 'explore'}
-      <select class={['county', f.county && 'is-on']} aria-label="County" value={f.county} onchange={e => app.setCounty(e.currentTarget.value)}>
-        <option value="">All of Maine</option>{#each COUNTIES as c}<option value={c}>{c} County</option>{/each}</select>
-      <div class="seg" style="flex:none">
-        <button aria-pressed={app.list === 'lakes'} onclick={() => app.list = 'lakes'}>Lakes <small>{fmt(m.lakes.length)}</small></button>
-        <button aria-pressed={app.list === 'rivers'} onclick={() => app.list = 'rivers'}>Rivers <small>{fmt(m.rivers.length)}</small></button>
-      </div>
-      {#if app.list === 'lakes'}
-        <details class="more" open={!!(f.minAcres || f.minDepth || f.clean || f.clear)}><summary>More lake filters<Icon name="down" /></summary>
-          {@render pick('Size', f.minAcres, n => f.minAcres = n, [[0, 'Any'], ...NUMBER_OPTIONS.minAcres])}
-          {@render pick('Max depth', f.minDepth, n => f.minDepth = n, [[0, 'Any'], ...NUMBER_OPTIONS.minDepth])}
-          <Switch label="No invasive plants" on={f.clean} set={v => f.clean = v} />
-          <Switch label="Crystal-clear water" on={f.clear} set={v => f.clear = v} />
-        </details>
-        <p class="note">{m.lakes.length ? `${fmt(Math.round(m.lakes.reduce((n, l) => n + (l.size ?? 0), 0)))} acres.${deepest ? ` Deepest: ${fmt(deepest)} ft.` : ''}` : app.index ? riverOnly(f) ? 'A rivers-only filter is on, so no lakes are shown. Remove it to see lakes.' : 'No lakes match. Try another name or reset the filters.' : 'Loading lakes…'}</p>
-        <WaterList items={m.lakes} label="Lakes" />
+<aside id="panel" aria-label={TITLES[section]}>
+  <div class="grip"></div>
+  <div class="panelhead"><h1>{TITLES[section]}</h1><button class="mclose iconbtn" aria-label="Close panel" title="Close panel" onclick={close}><Icon name="X" /></button></div>
+  {#if section === 'explore'}
+    <div class="explorebar">
+      <div class="tabs"><button aria-pressed={!river} onclick={() => app.list = 'lakes'}>Lakes<span>{fmt(m.lakes.length)}</span></button><button aria-pressed={river} onclick={() => app.list = 'rivers'}>Rivers<span>{fmt(m.rivers.length)}</span></button></div>
+      <button class="more" aria-controls="quickFilters" aria-expanded={more} onclick={() => more = !more}><Icon name="SlidersHorizontal" />More filters<Icon name="ChevronDown" /></button>
+    </div>
+    <div id="quickFilters" class="quickwrap" aria-hidden={!more} inert={!more} style:height="{more ? quick : 0}px"><div class="block quick" bind:offsetHeight={quick}>
+      <Combo label="County" value={f.county} set={c => app.setCounty(c)} options={[['', 'All counties'], ...COUNTIES.map((c): [string, string] => [c, c])]} />
+      <Combo label="Stocked" value={f.stocked} set={n => f.stocked = n} options={[[0, 'Any'], ...NUMBER_OPTIONS.stocked]} />
+      {#if river}<Check label="Has a dam" on={f.dam} set={v => app.only('rivers', { dam: v })} />
+      {:else}<Combo label="Surface area" value={f.minAcres} set={n => app.only('lakes', { minAcres: n })} options={[[0, 'Any'], ...NUMBER_OPTIONS.minAcres]} />
+        <Combo label="Max depth" value={f.minDepth} set={n => app.only('lakes', { minDepth: n })} options={[[0, 'Any'], ...NUMBER_OPTIONS.minDepth]} />{/if}
+      <Check label="Public launch or access point" on={f.launch} set={v => f.launch = v} />
+      <button class="textbtn" onclick={e => { e.stopPropagation(); if (app.mobile) app.panelOpen = false; app.filtersOpen = true; }}>All filters</button></div></div>
+    <div class="listhead"><div class="summary"><span>{river ? `${fmt(Math.round(total))} total miles` : `${fmt(Math.round(total))} acres`}</span>{#if !river && deepest}<span>{fmt(Math.round(deepest))} ft max</span>{/if}</div>
+      <label class="sort">{SORTS.find(([s]) => s === sort)![1]}<Icon name="ChevronDown" size={15} /><select aria-label="Sort waters" value={sort} onchange={e => app.sort = e.currentTarget.value as Sort}>{#each SORTS as [s, t]}<option value={s}>{t}</option>{/each}</select></label></div>
+    {#if items.length || !app.index}<WaterList {items} label={river ? 'Rivers' : 'Lakes'} />
+    {:else}<div id="list"><div class="empty"><Icon name="SearchX" /><h3>No {river ? 'rivers' : 'lakes'} match</h3><p>{river && lakeOnly(f) ? 'A lakes-only filter is on.' : !river && riverOnly(f) ? 'A rivers-only filter is on.' : 'Try another water name or clear a filter.'}</p><button class="outline" onclick={() => app.reset()}>Reset filters</button></div></div>{/if}
+  {:else}
+    {#key section}<div class="scroller">
+      {#if section === 'more'}<More />
+      {:else if section === 'species'}
+        <section class="block"><h3>Fish species</h3><FishList /></section>
+        <section class="block">
+          <Check label="Principal game fish only" disabled={!f.species.length} on={f.principal} set={v => app.only('lakes', { principal: v })} />
+          <Check label="Native brook trout water" on={f.heritage} set={v => app.only('lakes', { heritage: v })} />
+          <Combo label="Stocked" value={f.stocked} set={n => f.stocked = n} options={[[0, 'Any'], ...NUMBER_OPTIONS.stocked]} />
+          <p class="sub">Principal game fish and native brook trout are recorded for lakes only.</p></section>
+      {:else if section === 'access'}
+        <section class="block"><h3>Filter waters</h3><Check label="Public launch or access point" on={f.launch} set={v => f.launch = v} /><Check label="River with a dam" on={f.dam} set={v => app.only('rivers', { dam: v })} /></section>
+        <section class="block"><h3>Map markers</h3>{@render markers()}</section>
+        <section class="block"><p class="sub">Choose a marker on the map to see its location and water details. Confirm public access and facilities before visiting. A water without a listed launch may still have private, town or unimproved access.</p></section>
       {:else}
-        <details class="more" open={!!(f.allRivers || f.book || f.regs || f.dam)}><summary>More river filters<Icon name="down" /></summary>
-          <Switch label="Include rivers with no fishing information" on={f.allRivers} set={v => f.allRivers = v} />
-          {#if hasBook}<Switch label="Has fishing-guide notes (book)" on={f.book} set={v => f.book = v} />{/if}
-          <Switch label="Has special regulations" on={f.regs} set={v => f.regs = v} />
-          <Switch label="Has a dam" on={f.dam} set={v => f.dam = v} />
-        </details>
-        <p class="note">{m.rivers.length ? `${plural(m.rivers.length, 'river or brook', 'rivers and brooks')}, ${fmt(Math.round(m.rivers.reduce((n, r) => n + (r.size ?? 0), 0)))} mapped miles.` : app.index ? lakeOnly(f) ? 'A lakes-only filter is on, so no rivers are shown. Remove it to see rivers.' : 'No rivers match. Try another name or reset the filters.' : 'Loading rivers…'}</p>
-        <WaterList items={m.rivers} label="Rivers" />
+        <section class="block"><h3>Basemap</h3><div class="basemaps">{#each Object.entries(BASES) as [id, name]}<button aria-pressed={app.base === id} onclick={() => app.base = id as BaseId}><span class="tile {name}"></span>{name}</button>{/each}</div></section>
+        <section class="block"><h3>Lake fisheries</h3>{#each Object.entries(CATEGORIES) as [k, c]}<Check sw label={c.name} dot={c.color} count={fmt(app.counts.cat[k as Category])} on={!f.off.includes(k as Category)} set={v => app.setOff(k as Category, v)} />{/each}</section>
+        <section class="block"><h3>Map features</h3><Check sw label="Rivers & streams" on={!f.off.includes('rivers')} set={v => app.setOff('rivers', v)} /><Check sw label="Map names" on={app.marks.labels} set={v => app.marks.labels = v} />{@render markers()}</section>
       {/if}
-    {:else if section === 'species'}
-      <div class="group">
-        <div class="seg"><button aria-pressed={!f.all} onclick={() => f.all = false}>Any selected</button><button aria-pressed={f.all} onclick={() => f.all = true}>All selected</button></div>
-        <div class="colhead"><span>Fish</span><span>Lakes</span><span>Rivers</span></div>
-        {#each fish as i (i)}{@render species(i)}{/each}
-        <details class="more" open={rest.some(i => f.species.includes(i))}><summary>More fish<Icon name="down" /></summary>{#each rest as i (i)}{@render species(i)}{/each}</details>
-      </div>
-      <div class="group"><h3>Fisheries</h3>
-        <Switch label="Selected fish are a principal fishery" disabled={!f.species.length} on={f.principal} set={v => f.principal = v} />
-        <Switch label="Native brook trout water" on={f.heritage} set={v => f.heritage = v} />
-        {@render pick('Stocked', f.stocked, n => f.stocked = n, [[0, 'Any'], ...NUMBER_OPTIONS.stocked])}
-        <p class="note" style="margin-top:8px">Principal fishery and native brook trout are recorded for lakes only.</p>
-      </div>
-    {:else if section === 'access'}
-      <div class="group"><h3>Show only waters with</h3>
-        <Switch label="Public launch or access point" on={f.launch} set={v => f.launch = v} />
-        <Switch label="A dam (rivers only)" on={f.dam} set={v => f.dam = v} />
-      </div>
-      <div class="group"><h3>Mark on the map</h3>{@render markSwitches()}
-        <p class="note">{hasBook ? 'River sections appear from zoom 9, dams from 10' : 'Dams appear from zoom 10'} and launches from 11. Zoom in, or select a water to see its own.</p></div>
-      <div class="group"><p class="note">Launches come from state datasets. A water without one may still have private, town or unimproved access.</p></div>
-    {:else}
-      <div class="group"><h3>Background</h3><div class="seg seg--wrap" style="margin-top:10px">
-        {#each Object.entries(BASES) as [id, name]}<button aria-pressed={app.base === id} onclick={() => app.base = id as BaseId}>{name}</button>{/each}</div></div>
-      <div class="group"><h3>Lakes by fishery</h3>
-        {#each Object.entries(CATEGORIES) as [k, c]}<Switch label={c.many} color={c.color} count={counts.cat[k as Category]} on={!f.off.includes(k as Kind)} set={v => setOff(k as Kind, v)} />{/each}</div>
-      <div class="group"><h3>Rivers, labels and sites</h3>
-        <Switch label="Rivers and streams" color="var(--river)" mark="sw--line" on={!f.off.includes('rivers')} set={v => setOff('rivers', v)} />
-        <Switch label="Lake and river names" on={app.marks.labels} set={v => app.marks.labels = v} />{@render markSwitches()}
-        <p class="note" style="margin-top:8px">River lines get thicker with size.</p></div>
-      <div class="group"><Legal /></div>
-    {/if}
-  </div>
-  <div class="panel__foot"><button class="btn" disabled={!(section === 'explore' ? m[app.list].length : m.lakes.length + m.rivers.length)} onclick={() => app.zoomToMatches()}>Zoom to matches</button></div>
-</section>
+    </div>{/key}
+    <div class="foot"><button class="primary wide" onclick={results}>Show {app.summary}</button></div>
+  {/if}
+</aside>

@@ -1,13 +1,19 @@
 <script lang="ts">
-  import { onMount, tick, untrack } from 'svelte';
-  import { addProtocol, AttributionControl, FullscreenControl, GeolocateControl, type GeoJSONSource, Map as GlMap, NavigationControl, Popup, removeProtocol, setWorkerUrl, type MapGeoJSONFeature } from 'maplibre-gl';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
+  import { addProtocol, GeolocateControl, type GeoJSONSource, Map as GlMap, Popup, removeProtocol, setWorkerUrl, type MapGeoJSONFeature } from 'maplibre-gl';
   import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
   import { Protocol } from 'pmtiles';
-  import { app, MAINE } from '../lib/app.svelte';
-  import { isLake, type Index, type Water } from '../lib/data';
-  import { CLICKABLE, compose, lakePoints, loadBase, viewFilters, type View } from '../lib/style';
+  import north from '../assets/north.svg';
+  import { app } from '../lib/app.svelte';
+  import { CATEGORIES, isLake, sizeOf, type Index, type Water } from '../lib/data';
+  import { CLICKABLE, compose, drawIcon, lakePoints, loadBase, viewFilters, type View } from '../lib/style';
 
-  let { drawerHeight }: { drawerHeight: number } = $props();
+  import Icon from './Icon.svelte';
+
+  let { children, onclear }: { children?: Snippet; onclear: () => void } = $props();
+  let hint = $state.raw<{ x: number; y: number; name: string; sub: string } | null>(null);
+  let bar = $state({ width: 0, text: '' }), atMax = $state(false), atMin = $state(false);
+  let locate: GeolocateControl | undefined;
   let host: HTMLDivElement;
   let map = $state.raw<GlMap | null>(null);
   let ready = $state(false);
@@ -50,22 +56,44 @@
     try { map.setFeatureState(next, { hover: true }); hoverTarget = next; } catch {}
   }
 
-  /* keep where we fly to clear of the panel, toolbar and drawer */
+  /* keep where we fly to clear of the details */
   function padding() {
-    const { clientWidth: x, clientHeight: y } = host, m = app.mobile;
-    return {
-      left: 24, right: Math.min(!m && app.selected && innerWidth >= 1240 ? 480 : 72, x * 0.55),
-      top: Math.min(m ? 72 : 64, y * 0.25), bottom: Math.min((m && app.selected ? drawerHeight : 0) + (m ? 24 : 48), y * 0.6),
-    };
+    const { clientWidth: x, clientHeight: y } = host, d = document.getElementById('drawer'), aside = app.mobile && innerHeight <= 610;
+    const edge = app.mobile ? 28 : 45;
+    return { left: edge, top: Math.min(edge, y * 0.2), right: Math.min(edge + (d && aside ? d.offsetWidth : 0), x * 0.7), bottom: Math.min(edge + (d && !aside ? d.offsetHeight : 0), y * 0.75) };
+  }
+  /* the original's first view: Moosehead Lake in the middle */
+  function start() {
+    const x = host.clientWidth, y = host.clientHeight;
+    const k = app.mobile ? Math.min(1.5, x / 314, y / 350) : Math.max(0.92, Math.min(x / 515, y / 443, 2.35));
+    return { center: [-69.575, 45.67] as [number, number], zoom: 8 + Math.log2(k) };
+  }
+  function measure(m: GlMap) {
+    const y = m.getContainer().clientHeight / 2, miles = m.unproject([0, y]).distanceTo(m.unproject([100, y])) / 1609.344;
+    const unit = [200, 100, 50, 20, 10, 5, 2, 1, 0.5, 0.25, 0.1, 0.05].find(v => v < miles) ?? 0.05;
+    bar = { width: Math.round(unit * 100 / miles), text: unit + ' mi' };
+    atMax = m.getZoom() >= m.getMaxZoom() - 0.01; atMin = m.getZoom() <= m.getMinZoom() + 0.01;
+  }
+  async function fullscreen() {
+    app.full = !app.full;
+    try { if (app.full) await document.getElementById('app')!.requestFullscreen?.(); else if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* the map still fills the page */ }
+  }
+  /* what the pointer is on, in a small card beside it */
+  function describe(f: MapGeoJSONFeature | undefined, w: Water | null, p: { x: number; y: number }) {
+    if (!f) { hint = null; return; }
+    const q = f.properties as Record<string, string>;
+    hint = { x: Math.min(p.x + 15, host.clientWidth - 285), y: Math.min(p.y + 16, host.clientHeight - 70),
+      name: q.owner ? q.title : w?.name ?? '', sub: q.owner ? q.water : w ? [sizeOf(w), isLake(w) ? CATEGORIES[w.cat].name : 'River or stream'].filter(Boolean).join(' · ') : '' };
+    if (!hint.name) hint = null;
   }
 
   function showPopup(f: MapGeoJSONFeature, at: [number, number]) {
     const p = f.properties as Record<string, string>;
     const el = document.createElement('div');
     const add = (tag: string, text: string, cls = '') => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; el.appendChild(n); return n; };
-    add('b', p.title); add('p', p.water); if (p.text) add('p', p.text);
-    if (f.layer.id === 'atlas-dams') add('p', 'The dam survey can include dams that have since been removed.', 'note');
-    const b = add('button', 'Open details', 'linkbtn');
+    add('h3', p.title); add('p', p.water); if (p.text) add('p', p.text);
+    if (f.layer.id === 'atlas-dams') add('p', 'The dam survey can include dams that have since been removed.', 'sub');
+    const b = add('button', 'Open details', 'primary wide');
     b.onclick = () => { popup?.remove(); app.open(app.find(p.owner)); };
     popup?.remove();
     popup = new Popup({ maxWidth: '280px' }).setLngLat(at).setDOMContent(el).addTo(map!);
@@ -79,25 +107,25 @@
     const first = app.base;
     loadBase(first).then(({ style, ok }) => {
       if (gone) return;
-      if (!ok) app.notify('The background map could not load. Lakes, rivers and all the data still work.');
+      if (!ok) app.notify('Roads could not load. Lakes, rivers and all the data still work.');
       shownBase = first; /* if another was picked meanwhile, the effect below loads it */
       const startIndex = untrack(() => app.index);
       populatedIndex = startIndex;
       m = new GlMap({
-        container: host, style: compose(style, first, untrack(() => view), startIndex), hash: true, bounds: MAINE, fitBoundsOptions: { padding: padding() },
+        container: host, style: compose(style, first, untrack(() => view), startIndex), hash: true, ...start(),
         maxBounds: [-76, 39.5, -62.5, 50], minZoom: 5.5, maxZoom: 18, attributionControl: false,
         dragRotate: false, pitchWithRotate: false, touchPitch: false,
         canvasContextAttributes: { antialias: false, powerPreference: 'high-performance' },
         fadeDuration: 150, pixelRatio: Math.min(devicePixelRatio, 2), maxTileCacheZoomLevels: 8, cancelPendingTileRequestsWhileZooming: true,
       });
       m.touchZoomRotate.disableRotation(); m.keyboard.disableRotation();
-      m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
-      const locate = new GeolocateControl({ positionOptions: { enableHighAccuracy: true, timeout: 10000 }, fitBoundsOptions: { maxZoom: 12 } });
+      locate = new GeolocateControl({ positionOptions: { enableHighAccuracy: true, timeout: 10000 }, fitBoundsOptions: { maxZoom: 12 } });
       locate.on('outofmaxbounds', () => { app.notify('Your location is outside this map of Maine.'); });
       locate.on('error', () => { app.notify('Your location is not available. Allow location access for this site, then try again.'); });
-      m.addControl(locate, 'top-right');
-      m.addControl(new FullscreenControl({ container: host.parentElement! }), 'top-right');
-      m.addControl(new AttributionControl({ compact: true }), 'bottom-right');
+      m.addControl(locate); /* pressed through our own button */
+      m.setMissingStyleImageResolver(id => { const icon = drawIcon(id); if (icon && !m!.hasImage(id)) m!.addImage(id, icon, { pixelRatio: 2 }); });
+      m.on('move', () => measure(m!)); m.on('resize', () => measure(m!)); measure(m);
+      m.on('movestart', () => { hint = null; });
       m.on('style.load', () => { ready = true; });
       /* six failures within half a minute, not six in a whole session */
       let errors: number[] = [];
@@ -114,7 +142,8 @@
         under(at, r).sort((a, b) => CLICKABLE.indexOf(a.layer.id) - CLICKABLE.indexOf(b.layer.id))[0];
       m.on('click', e => {
         const f = near(e.point, matchMedia('(pointer:coarse)').matches ? 14 : 5);
-        if (!f) return;
+        hint = null;
+        if (!f) { if (app.selected) app.close(); else if (app.mobile) app.panelOpen = false; return; }
         if (f.properties.owner) showPopup(f, f.geometry.type === 'Point' ? f.geometry.coordinates as [number, number] : [e.lngLat.lng, e.lngLat.lat]);
         else app.open(app.find(f.properties.id));
       });
@@ -133,10 +162,11 @@
           m!.getCanvas().style.cursor = hit ? 'pointer' : '';
           const water = hit && !hit.properties.owner ? app.find(hit.properties.id) : null;
           setHover(water ?? app.hovered);
+          describe(hit, water, at);
           at = null;
         });
       });
-      m.on('mouseout', () => { lastQ = null; setHover(app.hovered); });
+      m.on('mouseout', () => { lastQ = null; hint = null; setHover(app.hovered); });
       map = m;
     }).catch(e => {
       if (gone) return;
@@ -158,7 +188,7 @@
     shownBase = id;
     loadBase(id).then(({ style, ok }) => {
       if (gone || shownBase !== id) return; /* another was picked meanwhile */
-      if (!ok) app.notify('That background map could not load. Try another one under Map.');
+      if (!ok) app.notify('Roads could not load for this map style.');
       hoverTarget = null;
       ready = false; /* until style.load, so that changes made meanwhile are applied then */
       applied.clear();
@@ -190,12 +220,12 @@
     const t = app.target;
     if (!map || !t) return;
     const seq = ++flySeq;
-    const [w, s, e, n] = t.box;
     const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
     /* after the sheet has been drawn and measured */
     tick().then(() => {
       if (gone || seq !== flySeq || !map) return;
-      const cur = map.getCenter();
+      if (t === 'start') { map.easeTo({ ...start(), duration: reduced ? 0 : 580 }); return; }
+      const [w, s, e, n] = t.box, cur = map.getCenter();
       const dist = Math.hypot((w + e) / 2 - cur.lng, (s + n) / 2 - cur.lat);
       const duration = reduced ? 0 : dist < 0.35 ? 650 : 850;
       map.fitBounds([[w, s], [e, n]], { padding: padding(), maxZoom: t.maxZoom, duration, easing: x => 1 - (1 - x) ** 3 });
@@ -203,12 +233,22 @@
   });
 </script>
 
-<div id="map" bind:this={host} role="region" aria-label="Map of Maine lakes and rivers"></div>
-{#if failed}
-  <p class="nomap" role="alert">The map could not start in this browser. The lists and details still work.</p>
-{/if}
-
-<style>
-  /* near the top, clear of the search box and the sheet on phones */
-  .nomap{position:absolute;z-index:3;top:80px;left:12px;right:12px;max-width:360px;margin:0 auto;padding:12px 16px;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--page);text-align:center}
-</style>
+<section id="map" aria-label="Fishing map">
+  <div id="chart" bind:this={host} role="region" aria-label="Map of Maine waters. Use the arrow keys to move and plus or minus to zoom, or select a water from Explore."></div>
+  {#if failed}<p class="nomap" role="alert">The map could not start in this browser. The lists and details still work.</p>{/if}
+  <button id="collapse" class="float" aria-label={app.panelOpen ? 'Collapse sidebar' : 'Open sidebar'} onclick={() => app.panelOpen = !app.panelOpen}><Icon name={app.panelOpen ? 'ChevronLeft' : 'ChevronRight'} /></button>
+  <div id="maptop"><button class="float fit" title="Zoom to matches" aria-label="Zoom to matches" disabled={!app.matches.lakes.length && !app.matches.rivers.length} onclick={() => app.zoomToMatches()}><Icon name="Scan" /><span>Zoom to matches</span></button>
+    <div id="chips">{#if app.query.trim()}<button aria-label="Remove search {app.query}" onclick={onclear}>“{app.query.trim()}”<Icon name="X" size={15} /></button>{/if}{#each app.active as t (t.label)}<button aria-label="Remove {t.label}" onclick={t.off}>{t.label}<Icon name="X" size={15} /></button>{/each}</div></div>
+  <div class="tools">
+    <img src={north} alt="North" class="north">
+    <div class="float zoom"><button title="Zoom in" aria-label="Zoom in" disabled={atMax} onclick={() => map?.zoomIn()}><Icon name="Plus" /></button><button title="Zoom out" aria-label="Zoom out" disabled={atMin} onclick={() => map?.zoomOut()}><Icon name="Minus" /></button></div>
+    <button class="float" aria-label="My location" title="My location" onclick={() => { if (!locate?.trigger()) app.notify('Your location is not available.'); }}><Icon name="LocateFixed" /></button>
+    <button class="float" aria-label={app.full ? 'Leave full screen' : 'Full screen map'} title={app.full ? 'Leave full screen' : 'Full screen map'} onclick={fullscreen}><Icon name={app.full ? 'Minimize' : 'Maximize'} /></button>
+  </div>
+  <div id="legend" class={['float', !app.legendOpen && 'small']}><button aria-expanded={app.legendOpen} onclick={() => app.legendOpen = !app.legendOpen}>{#if app.legendOpen}Fishery type<Icon name="ChevronDown" size={16} />{:else}<Icon name="Layers" size={17} />Legend<Icon name="ChevronUp" size={16} />{/if}</button>
+    {#if app.legendOpen}<div class="legendrows">{#each Object.entries(CATEGORIES) as [k, t]}{#if !app.filters.off.includes(k as 'cold')}<div><span class="dot" style:--color={t.color}></span>{t.name}</div>{/if}{/each}{#if !app.filters.off.includes('rivers')}<div><span class="dot river" style:--color="var(--river)"></span>Rivers &amp; streams</div>{/if}</div>{/if}</div>
+  <div class="scale" style:width="{bar.width}px"><span>{bar.text}</span></div>
+  <button class="credits" onclick={() => app.dialog = 'about'}><Icon name="Info" size={14} />{app.base === 'satellite' ? 'USGS · © OpenStreetMap' : '© OpenStreetMap'} · Map credits</button>
+  {#if hint}<div id="hint" style:left="{hint.x}px" style:top="{hint.y}px">{hint.name}<small>{hint.sub}</small></div>{/if}
+  {@render children?.()}
+</section>

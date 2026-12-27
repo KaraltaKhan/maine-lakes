@@ -1,4 +1,3 @@
-import '@fontsource-variable/archivo/wdth.css';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './atlas.css';
 import { mount } from 'svelte';

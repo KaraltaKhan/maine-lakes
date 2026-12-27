@@ -3,11 +3,11 @@
   import { tick } from 'svelte';
   import { app } from '../lib/app.svelte';
   import Glyph from './Glyph.svelte';
-  import { colorOf, fmtAcres, isLake, type Water } from '../lib/data';
+  import Icon from './Icon.svelte';
+  import { CATEGORIES, colorOf, isLake, sizeOf, type Water } from '../lib/data';
 
   let { items, label }: { items: Water[]; label: string } = $props();
-  const ROW = 60;
-  let box = $state<HTMLDivElement>(), top = $state(0), height = $state(400), at = $state(0);
+  let box = $state<HTMLDivElement>(), top = $state(0), height = $state(400), at = $state(0), ROW = $state(76);
   const first = $derived(Math.max(0, Math.floor(top / ROW) - 4));
   const rows = $derived(items.slice(first, first + Math.ceil(height / ROW) + 9));
   const tabRow = $derived(Math.min(Math.max(at, first), first + rows.length - 1)); /* always a row that exists */
@@ -25,20 +25,21 @@
     await tick();
     box.querySelector<HTMLElement>(`[data-i="${at}"]`)?.focus({ preventScroll: true });
   }
-  const size = (w: Water) => w.size == null ? '' : isLake(w) ? fmtAcres(w.size) + ' ac' : w.size + ' mi';
+  /* the row height is set in atlas.css; short windows have a smaller one */
+  $effect(() => { height; if (box) ROW = parseFloat(getComputedStyle(box).getPropertyValue('--row')) || 76; });
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div class="vlist" bind:this={box} bind:clientHeight={height} onscroll={() => { top = box!.scrollTop; }} {onkeydown} role="list" aria-label={label}>
+<div id="list" bind:this={box} bind:clientHeight={height} onscroll={() => { top = box!.scrollTop; }} {onkeydown} role="list" aria-label={label}>
   <div style:height="{items.length * ROW}px" role="presentation"></div>
   {#each rows as w, k (w.id)}
-    <div class="lk-row" style:top="{(first + k) * ROW}px" role="listitem" aria-setsize={items.length} aria-posinset={first + k + 1}>
-      <button class="lk" data-i={first + k} tabindex={first + k === tabRow ? 0 : -1} aria-current={app.selected === w ? 'true' : undefined}
+    <div class="slot" style:top="{(first + k) * ROW}px" role="listitem" aria-setsize={items.length} aria-posinset={first + k + 1}>
+      <button class="row" data-i={first + k} tabindex={first + k === tabRow ? 0 : -1} aria-current={app.selected === w ? 'true' : undefined}
         onpointerenter={e => { if (e.pointerType === 'mouse') app.hovered = w; }}
         onpointerleave={e => { if (e.pointerType === 'mouse' && app.hovered === w) app.hovered = null; }}
         onclick={() => { at = first + k; app.open(w); }}>
         <Glyph id={w.id} color={colorOf(w)} line={!isLake(w)} />
-        <span class="lk__name"><b>{w.name}</b><small>{w.cty.join(', ')}</small></span><span class="lk__n">{size(w)}</span>
+        <span class="watername"><b>{w.name}</b><small>{w.cty.join(', ')}{w.cty.length === 1 && !w.cty[0].includes('(') ? ' County' : ''}</small><span class="sr">{isLake(w) ? CATEGORIES[w.cat].name : 'River'}</span></span><span class="area">{sizeOf(w)}</span><Icon name="ChevronRight" />
       </button>
     </div>
   {/each}

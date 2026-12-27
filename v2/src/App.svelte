@@ -1,14 +1,23 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import logo from './assets/logo.svg';
+  import CookieBar from './components/CookieBar.svelte';
+  import Dialogs from './components/Dialogs.svelte';
   import Drawer from './components/Drawer.svelte';
-  import Key from './components/Key.svelte';
+  import Filters from './components/Filters.svelte';
   import Icon from './components/Icon.svelte';
   import MapView from './components/MapView.svelte';
+  import More from './components/More.svelte';
   import Panel from './components/Panel.svelte';
   import { app, type Section } from './lib/app.svelte';
+  import { colorOf, LAWS_URL } from './lib/data';
+  import type { IconName } from './lib/icons';
+  import { privacy } from './lib/prefs.svelte';
 
-  const PARTS: [Section, string][] = [['explore', 'Waters'], ['species', 'Fish'], ['access', 'Access'], ['layers', 'Map']];
-  let stageHeight = $state(600), drawerHeight = $state(0);
-  let typed = $state(''), timer: ReturnType<typeof setTimeout> | undefined;
+  const PARTS: [Section, string, IconName][] = [['explore', 'Explore', 'Map'], ['species', 'Species', 'Fish'], ['access', 'Access', 'Sailboat'], ['layers', 'Layers', 'Layers'], ['more', 'More', 'Ellipsis']];
+  let typed = $state(''), timer: ReturnType<typeof setTimeout> | undefined, input: HTMLInputElement;
+  let showHits = $state(false), at = $state(-1), narrow = $state(innerWidth <= 370);
+  const hits = $derived(app.suggestions);
 
   app.load();
   $effect(() => { clearTimeout(timer); typed = app.query; return () => clearTimeout(timer); });
@@ -17,65 +26,94 @@
   $effect(() => {
     app.toastId;
     if (!app.toast) return;
-    const t = setTimeout(() => { app.toast = ''; }, 6000);
+    const t = setTimeout(() => { app.toast = ''; }, 5000);
     return () => clearTimeout(t);
   });
-  $effect(() => { document.title = (app.selected ? app.selected.name + ' | ' : '') + 'Maine Lakes: Interactive Fishing Atlas'; });
-  $effect(() => { document.documentElement.style.setProperty('--drawer-h', (app.selected && app.mobile ? drawerHeight : 0) + 'px'); });
+  $effect(() => { document.title = (app.selected ? app.selected.name + ' · ' : '') + 'Maine Lakes · Fishing Atlas'; });
+  /* the stylesheet reads these two from the body */
+  $effect(() => { document.body.classList.toggle('panelopen', app.panelOpen); });
+  $effect(() => { document.body.classList.toggle('full', app.full); });
+  onMount(() => {
+    const change = () => { if (!document.fullscreenElement) app.full = false; };
+    document.addEventListener('fullscreenchange', change);
+    return () => document.removeEventListener('fullscreenchange', change);
+  });
 
   function runSearch() {
     clearTimeout(timer);
-    app.query = typed;
-    if (typed.trim()) { app.section = 'explore'; app.settleList(); }
+    app.query = typed; at = -1;
+    app.sort = typed.trim() ? 'best' : 'size';
+    if (typed.trim()) { if (!app.mobile) app.section = 'explore'; app.settleList(); }
   }
+  function clearSearch() { typed = ''; runSearch(); showHits = false; }
   function searchKey(e: KeyboardEvent) {
-    if (e.key === 'Escape' && typed) { e.preventDefault(); e.stopPropagation(); typed = ''; runSearch(); }
-    if (e.key !== 'Enter' || !typed.trim()) return;
-    runSearch();
-    app.open(app.matches[app.list][0] ?? null);
+    if (e.key === 'Enter' && typed.trim()) {
+      e.preventDefault(); runSearchKeeping();
+      app.open(hits[Math.max(0, at)] ?? null); showHits = false; input.blur();
+    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && showHits && hits.length) {
+      e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + hits.length + (at < 0 && e.key === 'ArrowUp' ? 1 : 0)) % hits.length;
+    }
   }
+  /* Enter can come before the pause that starts a search */
+  function runSearchKeeping() { if (typed !== app.query) runSearch(); }
+  function home() { app.section = 'explore'; app.panelOpen = !app.mobile; app.reset(); }
   function onkeydown(e: KeyboardEvent) {
-    if (e.key !== 'Escape' || e.defaultPrevented) return;
-    if (app.mobile && app.section) app.section = null;
+    if (app.dialog || e.defaultPrevented) return;
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !/INPUT|SELECT|TEXTAREA/.test((e.target as HTMLElement).tagName)) { e.preventDefault(); input.focus(); }
+    if (e.key !== 'Escape') return;
+    if (app.filtersOpen) { app.filtersOpen = false; document.querySelector<HTMLElement>('.headfilter')?.focus(); }
+    else if (document.activeElement === input && (typed || showHits)) { e.preventDefault(); clearSearch(); }
     else if (app.selected) app.close();
+    else if (app.mobile && app.panelOpen) app.panelOpen = false;
+    else if (app.query) clearSearch();
+  }
+  function onpointerdown(e: PointerEvent) {
+    const t = e.target as HTMLElement;
+    if (!t.closest('.find')) showHits = false;
+    if (app.filtersOpen && !t.closest('#filterpanel,.headfilter')) app.filtersOpen = false;
+  }
+  function toggleFilters() {
+    showHits = false; app.filtersOpen = !app.filtersOpen;
+    if (app.filtersOpen && app.mobile) { app.panelOpen = false; if (app.selected) app.close(); }
   }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} {onpointerdown} onresize={() => narrow = innerWidth <= 370} />
 
-{#snippet search()}
-  <div class="search"><Icon name="search" /><input id="search" type="search" placeholder="Search lakes, rivers, fish" aria-label="Search by name, MIDAS number, county or species" autocomplete="off" enterkeyhint="search"
-    bind:value={typed} oninput={() => { clearTimeout(timer); timer = setTimeout(runSearch, 150); }} onkeydown={searchKey}></div>
-{/snippet}
-{#snippet nav()}
-  <nav class="nav" aria-label="Atlas sections">
-    {#each PARTS as [id, name]}
-      <button id="nav-{id}" aria-controls={!app.mobile || app.section === id ? 'panel' : undefined} aria-expanded={app.mobile ? app.section === id : undefined} aria-current={(app.section ?? (app.mobile ? null : 'explore')) === id ? 'true' : undefined}
-        onclick={() => { app.section = app.mobile && app.section === id ? null : id; if (app.mobile && app.section && app.snap === 'full') app.snap = 'peek'; }}>
-        <Icon name={id} />{name}{#if id === 'explore' && app.mobile && app.active.length}<span class="badge">{app.active.length}<span class="sr"> filters on</span></span>{/if}</button>
-    {/each}
-  </nav>
-{/snippet}
+{#snippet brand(cls: string)}<button class={cls} aria-label="Maine Lakes Fishing Atlas, return to starting map" onclick={home}><img alt="" src={logo}><span>Maine Lakes<small>Fishing Atlas</small></span></button>{/snippet}
 
-<a class="skip" href="#map" onclick={e => { e.preventDefault(); document.querySelector<HTMLElement>('#map canvas')?.focus(); }}>Skip to map</a>
-<div class="app">
-  {#if !app.mobile}
-    <aside class="side" aria-label="Find a water" inert={app.covering && !!app.selected}>
-      <div class="brand"><svg viewBox="-2 -2 35 64" aria-hidden="true"><path d="M30 42L31 40L24 36L23 38L23 37L20 35L22 32L23 33L27 28L26 27L28 26L25 23L25 25L23 24L23 27L22 26L21 31L18 29L14 31L14 25L14 29L10 26L9 28L8 27L7 24L10 26L10 21L13 17L15 15L18 17L17 14L19 14L18 7L20 4L18 2L14 5L12 0L8 0L12 6L11 8L9 7L11 10L10 14L9 15L10 17L9 18L7 17L5 17L4 14L2 13L4 15L4 20L0 20L3 22L1 23L3 25L4 27L8 29L8 33L10 32L13 34L11 33L12 36L10 40L11 43L14 42L12 46L17 52L16 54L17 53L16 55L20 54L20 60L21 58L21 60L23 60L22 56L25 52L21 51L21 48L24 47L27 50L24 45L27 43L29 44L29 41L30 42Z" /></svg><h1>Maine Lakes</h1></div>
-      {@render search()}
-      {@render nav()}
-      <Panel />
-    </aside>
-  {/if}
-  <main class="stage" bind:clientHeight={stageHeight}>
-    {#if app.mobile}<h1 class="sr">Maine Lakes</h1>{/if}
-    <MapView {drawerHeight} />
-    {#if app.mobile}{@render search()}{:else}<Key />{/if}
-    {#if app.mobile && app.section}<Panel />{/if}
-    {#if app.selected}<Drawer w={app.selected} {stageHeight} bind:height={drawerHeight} />{/if}
-    {#if app.failed}<div class="failed" role="alert"><p>The lake and river data could not load.</p><button class="btn btn--solid" onclick={() => app.load()}>Try again</button></div>{/if}
-    {#if app.toast}{#key app.toastId}<div class="toast" role="status"><span>{app.toast}</span><button class="btn btn--icon" aria-label="Dismiss" onclick={() => app.toast = ''}><Icon name="x" /></button></div>{/key}{/if}
-  </main>
-  {#if app.mobile}{@render nav()}{/if}
-</div>
+<a class="skip" href="#map" onclick={e => { e.preventDefault(); document.querySelector<HTMLElement>('#chart canvas')?.focus(); }}>Skip to map</a>
+<nav aria-label="Atlas options">
+  {@render brand('brand sidebrand')}
+  {#each PARTS as [id, name, icon]}<button id="nav-{id}" data-nav={name} class={['navtab', id === 'more' && 'moretab']} aria-pressed={app.panelOpen && app.section === id} onclick={() => app.go(id)}><Icon name={icon} />{name}</button>{/each}
+  <More side />
+</nav>
+<header class="bar">
+  {@render brand('brand')}
+  <div class="find">
+    <div class="search"><Icon name="Search" /><input id="query" type="search" bind:this={input} bind:value={typed} autocomplete="off" enterkeyhint="search" placeholder={narrow ? 'Find waters' : app.mobile ? 'Search waters or fish' : 'Search waters, fish, county or ID'} aria-label="Search by water, species, county or MIDAS ID"
+        role="combobox" aria-controls="suggestions" aria-expanded={showHits && !!app.query.trim()} aria-autocomplete="list" aria-activedescendant={showHits && at >= 0 ? 'opt' + at : undefined}
+        oninput={() => { showHits = true; clearTimeout(timer); timer = setTimeout(runSearch, 150); }} onfocus={() => { showHits = true; app.filtersOpen = false; }} onkeydown={searchKey}>
+      {#if typed}<button aria-label="Clear search" onclick={() => { clearSearch(); input.focus(); }}><Icon name="X" /></button>{:else}<kbd>/</kbd>{/if}</div>
+    {#if showHits && app.query.trim() && app.index}<div id="suggestions" role="listbox" aria-label="Matching waters">
+      {#each hits as w, i (w.id)}<button id="opt{i}" tabindex="-1" role="option" aria-selected={i === at} onclick={() => { showHits = false; app.open(w); }}><span class="dot" style:--color={colorOf(w)}></span>{w.name}<span>{w.cty.join(', ')}</span></button>
+      {:else}<div class="block">No waters match. Try a shorter name.</div>{/each}</div>{/if}
+  </div>
+  <button class="headfilter" aria-label="Filters" aria-expanded={app.filtersOpen} onclick={toggleFilters}><Icon name="SlidersHorizontal" /><span>Filters</span>{#if app.active.length}<b id="badge">{app.active.length}</b>{/if}</button>
+  <button class="reset" aria-label="Reset all" onclick={() => app.reset()}><Icon name="RotateCcw" /><span>Reset</span></button>
+  <div class="space"></div>
+  <a class="law" aria-label="Fishing laws" href={LAWS_URL} target="_blank" rel="noopener"><Icon name="BookOpen" />Fishing laws<Icon name="ExternalLink" size={15} /></a>
+  <button class="share" aria-label="Share this map" onclick={() => app.dialog = 'share'}><Icon name="Share2" /><span>Share</span></button>
+</header>
+<main>
+  <button id="peek" class="mobileonly" onclick={() => { app.section = 'explore'; app.panelOpen = true; }}><span>Explore waters<small>{app.summary}</small></span></button>
+  {#if app.panelOpen}<Panel />{/if}
+  <MapView onclear={() => { typed = ''; runSearch(); }}>{#if app.selected}<Drawer w={app.selected} />{/if}</MapView>
+  {#if app.filtersOpen}<Filters />{/if}
+</main>
+{#if app.toast}{#key app.toastId}<div id="notice" class="float" role="status">{app.toast}</div>{/key}{/if}
 <p class="sr" role="status">{app.summary}</p>
+{#if !privacy.consent && app.index}<CookieBar />{/if}
+<Dialogs />
+{#if app.failed}<div id="load" role="alert"><h1>Atlas unavailable</h1><p>The lake and river data could not load.</p><button class="primary" onclick={() => app.load()}>Try again</button></div>
+{:else if !app.index}<div id="load" role="status"><img src={logo} alt=""><h1>Maine Lakes</h1><p>Loading the fishing atlas…</p><progress></progress></div>{/if}

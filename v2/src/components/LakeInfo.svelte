@@ -1,52 +1,53 @@
 <script lang="ts">
-  import { app, type BaseId } from '../lib/app.svelte';
-  import { AS_OF, fmt, fmtAcres, midas, RULES_YEAR, STOCKING_FROM, type Lake, type LakeDetail } from '../lib/data';
-  import Depth from './Depth.svelte';
+  import { app } from '../lib/app.svelte';
+  import { AS_OF, CATEGORIES, fmt, fmtAcres, midas, type Lake, type LakeDetail } from '../lib/data';
+  import Ext from './Ext.svelte';
+  import Group from './Group.svelte';
+  import Icon from './Icon.svelte';
   import Regs from './Regs.svelte';
-  import Sec from './Sec.svelte';
   import SiteRow from './SiteRow.svelte';
+  import Stats from './Stats.svelte';
   import Stocking from './Stocking.svelte';
+  import Tokens from './Tokens.svelte';
+  import Warning from './Warning.svelte';
 
   let { w, d }: { w: Lake; d: LakeDetail } = $props();
   const num = (n: number | null, unit: string) => n == null ? 'n/a' : `${fmt(n)} ${unit}`;
   const present = $derived(d.species.filter(([, s]) => !s.startsWith('Extirpated')));
   const names = (principal: boolean) => present.filter(([, s]) => (s === 'Principal Fishery') === principal).map(([n]) => n);
-  const gone = $derived(d.species.filter(([, s]) => s.startsWith('Extirpated')).map(([n]) => n));
-  const find = $derived(encodeURIComponent(w.name + ' Maine'));
-  const main = $derived(names(true).length ? names(true) : d.principal);
-  const others = $derived(names(false).join(', '));
+  const gone = $derived(d.extirpated ? d.extirpated.split(/, (?=[A-Z])/) : d.species.filter(([, s]) => s.startsWith('Extirpated')).map(([n]) => n));
+  const main = $derived(names(true).length ? names(true) : d.principal), others = $derived(names(false));
   const launches = $derived([...new Set(d.launches)]);
+  const closed = $derived(/^[^(]*\. Closed to all fishing\./.test(d.regs));
+  const find = $derived(encodeURIComponent(`site:maine.gov/ifw ${w.name} ${w.cty.join(' ')} lake survey map PDF`));
 </script>
 
-{#if d.invStatus === 'Infested'}<p class="warn warn--red"><b>Infested with invasive plants{d.invPresent ? ': ' + d.invPresent : ''}.</b></p>{/if}
-<div class="part" id="part-fish">
-  <h3>Fish</h3>
-  {#if main.length}<p class="big">{main.join(', ')}</p>{/if}
-  <p class={{ note: main.length }}>{main.length ? 'Principal fisheries.' : 'No principal fishery is named in the MDIFW data.'}</p>
-  {#if others}<Sec title="Also present" text={others} />{:else if !present.length}<p>No species list available.</p>{/if}
-  <Sec title="Fishery details" rows={[['Fish species', present.length || null], ['Fishery type (inferred)', d.fishery], ['Heritage fish', d.heritage], ['No longer present', d.extirpated || gone.join(', ')]]} />
-</div>
-<div class="part" id="part-access">
-  <h3>Access</h3>
-  <p>{w.launch ? 'Public access is listed for this water.' : 'No public access is listed in the state data. Private, town or unimproved access may still exist.'}</p>
-  {#each d.sites as s}<SiteRow ll={s.ll} parts={[s.kind, s.town, s.info]} directions />{/each}
-  {#if launches.length}<Sec title="Ramp dimensions & facilities"><ul>{#each launches as l}<li>{l}</li>{/each}</ul></Sec>{/if}
-  <Sec title="Scout the shoreline"><div class="seg" style="margin-top:8px">{#each [['field', 'Plain map'], ['satellite', 'Satellite'], ['topo', 'Topo']] as [id, name]}<button aria-pressed={app.base === id} onclick={() => app.base = id as BaseId}>{name}</button>{/each}</div></Sec>
-  <div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/search?q={find}+boat+launch+public+access">Search the web for launch info</a></div>
-</div>
-<div class="part" id="part-rules"><h3>Rules for {RULES_YEAR}</h3><Regs codes={d.regCodes} text={d.regs} /></div>
-<div class="part" id="part-stocking"><h3>Stocking, {STOCKING_FROM}–{RULES_YEAR}</h3><Stocking {d} /></div>
-<div class="part" id="part-water">
-  <h3>Water</h3>
-  {#if d.max}<Depth {w} max={d.max} mean={d.mean} />{/if}
-  <Sec title="Size" rows={[['Surface area', d.acres == null ? 'n/a' : fmtAcres(d.acres) + ' acres'], ['Maximum depth', d.max ? null : 'n/a'], ['Elevation', num(d.elev, 'ft')], ['Water body type', d.type], ['MIDAS number', midas(w.id)], ['Also listed as', w.aka?.join(', ')]]} />
-  <Sec title="Quality" rows={[['Clarity and nutrients', d.wq], ['pH', d.ph], ['Water color (SPU)', d.color], ['Alkalinity (mg/L)', d.alk], ['Conductivity (µS/cm)', d.cond]]}>
-    {#if d.wq === 'Not assessed'}<p class="note">Not assessed means no monitoring data was matched, not that the water is poor.</p>{/if}
-  </Sec>
-  <Sec title="Invasive species" rows={[['Status', d.invStatus ?? 'Unknown', d.invStatus === 'Infested'], ['Present', d.invPresent], ['Vulnerability score (2024)', d.ais]]} />
-  <div class="links">
-    {#if d.pdf}<a target="_blank" rel="noopener" href={d.pdf}>MDIFW survey map with depth contours (PDF)</a>
-    {:else}<a target="_blank" rel="noopener" href="https://www.google.com/search?q={find}+MDIFW+lake+survey+map+pdf">Search the web for the MDIFW survey map</a>{/if}</div>
-  {#if d.max}<p class="note">Depths come from DEP sounding points; the average is calculated from them.</p>{/if}
-</div>
-<p class="warn">Public state data as of {AS_OF}. Check the official MDIFW survey map and current fishing laws before relying on it.</p>
+{#if app.tab === 0}
+  {#if w.aka?.length}<p class="sub alias">Also known as {w.aka.join(', ')}</p>{/if}
+  {#if closed}<Warning title="Closed to all fishing"><p>The 2026 law book lists {w.name} as closed to all fishing.</p></Warning>{/if}
+  {#if d.invStatus === 'Infested'}<Warning title="Infested with invasive plants{d.invPresent ? ': ' + d.invPresent : ''}"><p>Clean, drain and dry your boat and gear before you leave.</p></Warning>{/if}
+  <Stats items={[['Surface area', d.acres == null ? null : fmtAcres(d.acres) + ' ac'], ['Max depth', num(d.max, 'ft')], ['Mean depth', num(d.mean, 'ft')], ['Elevation', num(d.elev, 'ft')]]} />
+  <div class="detailgrid">
+    <div><Group title="Principal game fish"><Tokens list={main} empty="No principal fishery is named in the MDIFW data." /></Group>
+      {#if d.heritage}<p class="heritage"><Icon name="Fish" />Heritage water · {d.heritage}</p>{/if}</div>
+    <div><Group title="Depth profile">{#if d.max}<div class="profile"><svg viewBox="0 0 340 65" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5L12 10 23 13 45 17 65 28 87 33 104 34 138 49 163 55 200 60 215 56 236 42 248 41 273 28 292 26 302 20 330 14 340 5Z" fill="#8cbfd2" /><path d="M0 5H340" stroke="#2b6f8f" stroke-width="2" /><path d="M200 5V60" stroke="#1b5772" stroke-dasharray="4 3" /></svg><b>{num(d.max, 'ft')}</b></div><p class="sub">Schematic only. Do not use for navigation.</p>{:else}<p>Depth not assessed</p>{/if}</Group></div>
+  </div>
+  <Group title="Fishery"><p>{d.fishery || CATEGORIES[w.cat].name} (inferred)</p>
+    <details><summary>Other reported fish ({others.length})</summary><Tokens list={others} empty="No other survey records" /></details>
+    <details><summary>Fish no longer reported ({gone.length})</summary><Tokens list={gone} empty="None listed in the survey" /></details></Group>
+  <Group title="Water quality"><Stats items={[['pH', d.ph], ['Color', d.color == null ? null : d.color + ' SPU'], ['Alkalinity', d.alk == null ? null : d.alk + ' mg/L'], ['Conductivity', d.cond == null ? null : d.cond + ' µS']]} />
+    <p class="sub" style="margin-top:10px">{d.wq === 'Not assessed' ? 'Clarity and nutrients not assessed: no monitoring data was matched, not that the water is poor.' : 'Clarity and nutrients: ' + d.wq}</p></Group>
+  <Group title="Invasive plants"><p>{d.invStatus ?? 'Current status unknown.'}{d.invPresent ? ': ' + d.invPresent : ''}</p><p class="sub">2024 vulnerability score · {d.ais ?? 'Not assessed'}</p></Group>
+  <Group title="Records" rows={[['Water body type', d.type], ['MIDAS number', midas(w.id)]]} />
+  {#if d.pdf}<Ext cls="outline" href={d.pdf}>State survey map (PDF)</Ext>{:else}<Ext cls="outline" href="https://www.google.com/search?q={find}">Find the state survey map</Ext>{/if}
+  <p class="sub last">Public state data as of {AS_OF}. Shorelines and area are approximate. Check current conditions and official rules before fishing.</p>
+{:else if app.tab === 1}<Regs codes={d.regCodes} text={d.regs} />
+{:else if app.tab === 2}<Stocking {d} />
+{:else}
+  <div class="actions quickbase"><button class="outline" aria-pressed={app.base === 'satellite'} onclick={() => app.base = app.base === 'satellite' ? 'field' : 'satellite'}><Icon name="Globe" />Satellite</button><button class="outline" aria-pressed={app.base === 'topo'} onclick={() => app.base = app.base === 'topo' ? 'field' : 'topo'}><Icon name="Mountain" />Topo</button></div>
+  <Group title="Public access ({d.sites.length})">
+    {#each d.sites as s}<SiteRow ll={s.ll} title={s.town || s.kind} kind={s.town ? s.kind : ''} info={s.info} directions />
+    {:else}<p>{w.launch ? 'Public access is listed for this water, without a mapped point.' : 'No public launch matched this water. Private, town or unimproved access may still exist.'}</p>{/each}</Group>
+  {#if launches.length}<Group title="Ramp dimensions and facilities"><ul>{#each launches as l}<li>{l}</li>{/each}</ul></Group>{/if}
+  <p class="sub">Check site conditions, parking limits and access rights locally.</p>
+{/if}

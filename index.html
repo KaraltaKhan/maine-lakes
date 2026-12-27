@@ -2,136 +2,122 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MAINE LAKES &amp; RIVERS — Interactive Fishing Atlas</title>
-<meta name="claude:search" content="An interactive dark-themed map of Maine's 3,550 named lakes and ponds and 4,000+ rivers and brooks. Click a lake or river to see fish species, stocking, special regulations, depth, water quality, boat launches and dams. Filter by fish and county to decide where to go fishing. Also called a lake atlas or fishing map.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Maine Lakes: Interactive Fishing Atlas</title>
+<meta name="theme-color" content="#15394D">
+<meta name="claude:search" content="An interactive map of Maine's 3,550 named lakes and ponds and 4,000+ rivers and brooks. Click a lake or river to see fish species, stocking, special regulations, depth, water quality, boat launches and dams. Filter by fish, county, water type and public access to decide where to go fishing. Also called a lake atlas or fishing map.">
 
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#07090f;--line:#242b3d;--amber:#e8a838;--cyan:#38d9f5;--txt:#d6dbe8;--dim:#7d8599}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:12px 'JetBrains Mono',monospace;overflow:hidden}
-#map{position:absolute;inset:0;background:#05070c}
-.panel{position:absolute;z-index:1000;background:rgba(10,13,22,.92);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px)}
-#side{top:12px;left:12px;max-height:calc(100% - 24px);width:268px;display:flex;flex-direction:column;padding:12px;overflow:hidden}
-.brand{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.logo{width:34px;height:34px;border-radius:50%;border:2px solid var(--amber);display:grid;place-items:center;box-shadow:0 0 14px #e8a83860}
-.logo i{width:12px;height:12px;border-radius:50%;background:var(--amber)}
-.brand h1{margin:0;font:800 17px Orbitron;letter-spacing:5px;color:var(--amber)}
-.brand small{display:block;font-size:8px;letter-spacing:3px;color:#a98a4a;margin-top:2px}
-#search{width:100%;background:#0a0e18;border:1px solid var(--line);color:var(--txt);padding:8px 10px;border-radius:8px;font:inherit;outline:none;margin-bottom:8px}
-#search:focus{border-color:var(--amber)}
-.scroll{overflow-y:auto;flex:1;min-height:0;padding-right:3px;display:none;margin-top:10px}.scroll.open{display:block}
-.sect{display:none}.sect.open{display:block}.sect>h4:first-child{margin-top:0}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.tabs button{background:#0a0e18;border:1px solid var(--line);color:var(--txt);padding:8px;border-radius:8px;font:inherit;font-weight:600;letter-spacing:1px;cursor:pointer;text-align:left;overflow:hidden;white-space:nowrap;display:flex;justify-content:space-between;gap:6px}
-.tabs button:hover{border-color:var(--amber)}.tabs button.act{border-color:var(--amber);color:var(--amber);background:#2a200a}
-.tabs button span{color:var(--dim);font-weight:400;letter-spacing:0;font-size:10px;align-self:center}.tabs button.act span{color:#b08a3a}
-.scroll::-webkit-scrollbar,.db::-webkit-scrollbar{width:4px}
-.scroll::-webkit-scrollbar-thumb,.db::-webkit-scrollbar-thumb{background:#3a4258;border-radius:4px}
-h4{margin:12px 0 6px;font-size:9px;letter-spacing:2px;color:var(--dim);font-weight:600}
-.row{display:flex;align-items:center;gap:8px;background:#0a0e18;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin-bottom:5px;cursor:pointer;user-select:none}
-.row:hover{border-color:#3a4258}
-.row .n{margin-left:auto;font-weight:600}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}
-.tog{width:26px;height:14px;border-radius:8px;background:#2a3147;position:relative;flex:none}
-.tog:after{content:"";position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#888;transition:.15s}
-.on .tog{background:#6b5320}.on .tog:after{left:14px;background:var(--amber)}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.seg button{background:#0a0e18;border:1px solid var(--line);color:var(--txt);padding:7px;border-radius:8px;font:inherit;cursor:pointer}
-.seg button:hover{border-color:var(--amber)}
-.seg button.act{border-color:var(--amber);color:var(--amber)}
-.fchip{border:1px solid var(--line);background:#0a0e18;color:var(--txt);padding:4px 8px;border-radius:20px;font:inherit;font-size:10px;cursor:pointer}
-.fchip:hover{border-color:#3a4258}.fchip.act{border-color:var(--amber);color:var(--amber);background:#2a200a}
-.fchip small{color:var(--dim);margin-left:3px}
-.frow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;color:var(--dim)}
-.frow select{background:#0a0e18;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 6px;font:inherit;font-size:11px;max-width:150px}
-.frow select:focus{border-color:var(--amber);outline:none}
-#fres{color:var(--amber);margin:8px 0 4px}
-.lk{display:flex;gap:8px;padding:6px 8px;border-radius:6px;cursor:pointer;align-items:center}
-.lk:hover{background:#151b2b}.lk span:last-child{margin-left:auto;color:var(--dim);white-space:nowrap}
-#stats{position:absolute;z-index:1000;left:292px;bottom:12px;display:flex;gap:22px;padding:9px 16px}
-#stats div{text-align:center}#stats b{display:block;color:var(--amber);font-size:15px}#stats small{font-size:8px;letter-spacing:2px;color:var(--dim)}
-#detail{top:12px;right:12px;bottom:12px;width:400px;display:none;flex-direction:column;overflow:hidden}
-#detail.show{display:flex}
-.dh{padding:16px 16px 10px;border-bottom:1px solid var(--line);position:relative}
-.dh h2{margin:0 0 4px;font:800 18px Orbitron;color:var(--amber);letter-spacing:1px;padding-right:26px}
-.dh p{margin:0;color:var(--dim)}
-.x{position:absolute;right:12px;top:12px;cursor:pointer;color:var(--dim);font-size:18px}
-.db{overflow-y:auto;padding:12px 16px 20px;flex:1}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
-.card{background:#0a0e18;border:1px solid var(--line);border-radius:8px;padding:8px}
-.card small{display:block;font-size:8px;letter-spacing:1.5px;color:var(--dim);margin-bottom:3px}
-.card b{font-size:14px;color:var(--cyan)}.card b em{font-size:9px;color:var(--dim);font-style:normal}
-.chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{border:1px solid #2f6f80;background:#0c2530;color:var(--cyan);padding:3px 8px;border-radius:20px;font-size:10px}
-.chip.p{border-color:#8a6a1f;background:#2a200a;color:var(--amber)}
-.sec{margin-top:14px}
-.sec>h5{margin:0 0 6px;font-size:9px;letter-spacing:2px;color:var(--amber);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:4px}
-.sec p,.sec li{line-height:1.55;color:#b5bccd;margin:4px 0}
-.sec ul{margin:0;padding-left:16px}
-.kv{display:flex;justify-content:space-between;gap:10px;padding:3px 0;color:var(--dim)}.kv span:last-child{color:var(--txt);text-align:right}
-.site{padding:5px 0;border-bottom:1px dashed var(--line);cursor:pointer}.site:hover{color:var(--amber)}
-.depth{height:70px;border-radius:6px;background:linear-gradient(#0e3a52,#061726 70%,#030a12);overflow:hidden;border:1px solid var(--line)}
-.depth svg{width:100%;height:100%;display:block}
-.links a{display:block;color:var(--cyan);text-decoration:none;padding:5px 0}
-.links a:hover{color:var(--amber)}
-.status{color:var(--dim);font-size:10px;margin-top:6px;line-height:1.5}
-.warn{background:#2a1c0a;border:1px solid #6b4a14;color:#e8c27a;padding:8px;border-radius:8px;font-size:10px;line-height:1.5}
-.alert{color:#f87171;font-weight:600}
-.pin{width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 10px currentColor,0 0 2px #000;transition:transform .15s}
-.pin:hover{transform:scale(1.4)}
-.ramp{width:12px;height:12px;background:var(--amber);border:2px solid #07090f;transform:rotate(45deg)}
-.lbl{background:rgba(7,9,15,.8)!important;color:var(--amber)!important;border:1px solid #5a4416!important;font:600 10px 'JetBrains Mono'!important;box-shadow:none!important;padding:1px 6px!important}
-.lbl:before{display:none!important}
-.dark-tiles{filter:invert(1) hue-rotate(200deg) brightness(.75) contrast(.95) saturate(.55)}
-.cty-lbl{background:none!important;border:none!important;box-shadow:none!important;color:#b08a3a!important;font:600 10px 'JetBrains Mono'!important;letter-spacing:2px;text-transform:uppercase;opacity:.75}
-.cty-lbl:before{display:none!important}
-.leaflet-container{font-family:'JetBrains Mono',monospace}
-.leaflet-control-zoom{border:none!important}.leaflet-control-zoom a{background:#0d111b!important;color:var(--amber)!important;border:1px solid var(--line)!important}
-.leaflet-control-attribution{background:rgba(7,9,15,.7)!important;color:#6b7388!important}.leaflet-control-attribution a{color:#8a93a8!important}
-.tabs button:last-child{grid-column:1/-1}
-.secpin{width:12px;height:12px;border-radius:50%;background:#34d399;border:2px solid #07090f;box-shadow:0 0 6px #34d399}
-.dampin{width:10px;height:10px;background:#f87171;border:2px solid #07090f}
-.regtxt{white-space:pre-wrap;max-height:150px;overflow-y:auto;background:#0a0e18;border:1px solid var(--line);border-radius:8px;padding:8px;color:#b5bccd;line-height:1.5;margin-top:6px;font-size:11px}
-.regtxt::-webkit-scrollbar{width:4px}.regtxt::-webkit-scrollbar-thumb{background:#3a4258;border-radius:4px}
-.leaflet-popup-content{font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.5}
-@media(max-width:900px){#side{width:220px}#detail{width:calc(100% - 24px);top:auto;height:60%}#stats{display:none}}
-</style>
+<link rel="stylesheet" href="trail-tiles.css">
 </head>
 <body>
-<div id="map"></div>
+<svg hidden>
+  <symbol id="i-explore" viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></symbol>
+  <symbol id="i-species" viewBox="0 0 24 24"><path d="M2 12c3-5 10-7 15-1l5-4v10l-5-4c-5 6-12 4-15-1zM7 11v.01M11.5 8.5c1.5 2 1.5 5 0 7"/></symbol>
+  <symbol id="i-access" viewBox="0 0 24 24"><path d="M3 13h18l-3 5H6zM11 13V3l7 7h-7M2 21.5c2-1 3-1 5 0s3 1 5 0 3-1 5 0 3 1 5 0"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM15.5 15.500L21 21"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M12 5l-7 7 7 7M20 5l-7 7 7 7"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></symbol>
+  <symbol id="i-locate" viewBox="0 0 24 24"><path d="M12 6a6 6 0 100 12 6 6 0 000-12zM12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+</svg>
 
-<div id="side" class="panel">
-  <div class="brand"><div class="logo"><i></i></div><div><h1>LAKES</h1><small>MAINE · LAKES &amp; RIVERS</small></div></div>
-  <input id="search" placeholder="Search name, MIDAS #, species…" autocomplete="off">
-  <div class="tabs">
-    <button data-t="target">TARGET<span id="fres"></span></button>
-    <button data-t="lakes">LAKES<span id="count"></span></button>
-    <button data-t="rivers">RIVERS<span id="rcount"></span></button>
-    <button data-t="region"><b id="regName" style="font-weight:600">REGION</b></button>
-    <button data-t="layers">LAYERS</button>
-  </div>
-  <div class="scroll">
-    <div class="sect" id="sec-target"><div id="filters"></div></div>
-    <div class="sect" id="sec-lakes"><div id="list"></div></div>
-    <div class="sect" id="sec-rivers"><div id="rivers"><div class="status">Loading rivers and streams…</div></div></div>
-    <div class="sect" id="sec-region"><div class="seg" id="regions"></div></div>
-    <div class="sect" id="sec-layers"><div id="layers"></div><h4>BASEMAP</h4><div class="seg" id="bases"></div></div>
-  </div>
-</div>
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Atlas sections">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l8 10h-4l6 8h-4l5 7H9l5-7h-4l6-8h-4z" fill="#F7F6F0"/><path d="M4 31c4-2 7-2 11 0s7 2 11 0 7-2 10 0M9 36c3-1.5 5-1.5 8 0s6 1.5 9 0 4-1.5 6 0" fill="none" stroke="#6DB1CF" stroke-width="2.5"/></svg>
+      <span>Maine Lakes</span>
+    </div>
+    <div class="tiles">
+      <button class="tile tile--explore" data-t="explore" aria-controls="panel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-explore"/></svg><span class="tile__label">Explore</span></button>
+      <button class="tile tile--species" data-t="species" aria-controls="panel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-species"/></svg><span class="tile__label">Species</span></button>
+      <button class="tile tile--access" data-t="access" aria-controls="panel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-access"/></svg><span class="tile__label">Access</span></button>
+      <button class="tile tile--layers" data-t="layers" aria-controls="panel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span class="tile__label">Layers</span></button>
+    </div>
+    <button class="nav__toggle" id="navToggle" aria-label="Collapse sidebar"><svg class="icon" aria-hidden="true"><use href="#i-collapse"/></svg><span>Collapse</span></button>
+  </nav>
 
-<div id="stats" class="panel">
-  <div><b id="sLakes">0</b><small>LAKES</small></div>
-  <div><b id="sAcres">0</b><small>ACRES</small></div>
-  <div><b id="sSpp">0</b><small>SPECIES</small></div>
-  <div><b id="sMax">0</b><small>DEEPEST FT</small></div>
-</div>
+  <main class="main">
+    <h1 class="sr">Maine Lakes: interactive fishing atlas</h1>
+    <div class="toolbar">
+      <div class="scrim" id="scrim" hidden></div>
+      <div class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search lakes, rivers, species" aria-label="Search by name, MIDAS number, county or species" autocomplete="off" enterkeyhint="search"></div>
+      <button class="btn mobile-only" id="openFilters" aria-controls="filters" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-filter"/></svg>Filters<span class="badge" data-active></span></button>
+      <div class="filters" id="filters" role="group" aria-label="Filters">
+        <div class="filters__head mobile-only"><h2>Filters</h2><button class="btn btn--icon" id="closeFilters" aria-label="Close filters"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="dd" id="ddSpecies"></div>
+        <div class="dd" id="ddCounty"></div>
+        <div class="dd" id="ddWater"></div>
+        <div class="dd" id="ddAccess"></div>
+        <button class="btn" id="reset" disabled>Reset<span class="badge" data-active></span></button>
+        <button class="btn btn--solid mobile-only" id="doneFilters">Show waters</button>
+      </div>
+      <p class="matches" id="matches" role="status"></p>
+    </div>
 
-<div id="detail" class="panel">
-  <div class="dh"><span class="x" id="close">×</span><h2 id="dName"></h2><p id="dSub"></p></div>
-  <div class="db" id="dBody"></div>
+    <div class="stage" id="stage">
+      <section class="panel" id="panel" aria-labelledby="panelTitle" hidden>
+        <div class="panel__head"><h2 id="panelTitle"></h2><button class="btn btn--icon" id="closePanel" aria-label="Close panel"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="tokens" id="tokens"></div>
+        <div class="panel__body" id="panelBody">
+          <div data-sect="explore">
+            <div class="seg" id="exTabs"><button data-x="lakes" aria-pressed="true">Lakes <small id="count"></small></button><button data-x="rivers" aria-pressed="false">Rivers <small id="rcount"></small></button></div>
+            <div data-x-pane="lakes">
+              <details class="more"><summary>More lake filters<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary><div id="lakeMore"></div></details>
+              <p class="note" id="stats"></p>
+              <div id="list"></div>
+            </div>
+            <div data-x-pane="rivers" hidden>
+              <details class="more"><summary>More river filters<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></summary><div id="riverMore"></div></details>
+              <p class="note" id="rstats">Loading rivers and streams…</p>
+              <div id="rlist"></div>
+            </div>
+          </div>
+          <div data-sect="species" hidden>
+            <div class="group"><div class="seg" id="spMode"><button data-m="any">Any selected</button><button data-m="all">All selected</button></div>
+              <div class="colhead"><span>Fish</span><span>Lakes</span><span>Rivers</span></div>
+              <div id="spList"></div></div>
+            <div class="group"><h3>Lake fisheries</h3><div id="spLake"></div></div>
+          </div>
+          <div data-sect="access" hidden>
+            <div class="group"><h3>Show only waters with</h3><div id="acFilter"></div></div>
+            <div class="group"><h3>Mark on the map</h3><div id="acMarks"></div><p class="note">River sections appear from zoom 9, dams from 10 and launches from 11. Zoom in, or select a water to see its own.</p></div>
+            <div class="group"><p class="note">Launches come from state datasets. A water without one may still have private, town or unimproved access.</p></div>
+          </div>
+          <div data-sect="layers" hidden>
+            <div class="group"><h3>Basemap</h3><div class="seg seg--wrap" id="bases" style="margin-top:10px"></div></div>
+            <div class="group"><h3>Lakes by fishery</h3><div id="lyLakes"></div></div>
+            <div class="group"><h3>Rivers, labels and sites</h3><div id="lyOther"></div>
+              <p class="note">River lines get thicker with size.<svg width="120" height="14" viewBox="0 0 120 14" aria-hidden="true" style="display:block;margin-top:4px"><g stroke="var(--river)"><path d="M0 7h26" stroke-width="1"/><path d="M31 7h26" stroke-width="1.6"/><path d="M62 7h26" stroke-width="2.6"/><path d="M93 7h26" stroke-width="3.8"/></g></svg></p></div>
+          </div>
+        </div>
+        <div class="panel__foot"><button class="btn" id="zoomMatches">Zoom to matches</button></div>
+      </section>
+
+      <section class="drawer" id="drawer" aria-labelledby="dName" hidden>
+        <div class="drawer__head" id="dHead">
+          <button class="grip" id="grip" aria-label="Resize details. Use the up and down arrow keys."></button>
+          <div class="drawer__title"><h2 id="dName" tabindex="-1"></h2><p id="dSub"></p></div>
+          <button class="btn btn--icon" id="dToggle"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <button class="btn btn--icon" id="dClose" aria-label="Close details"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="tabs" id="dTabs" role="tablist" aria-label="Water details">
+          <button role="tab" id="tab-overview" data-d="overview" aria-controls="dBody">Overview</button>
+          <button role="tab" id="tab-regulations" data-d="regulations" aria-controls="dBody">Regulations</button>
+          <button role="tab" id="tab-stocking" data-d="stocking" aria-controls="dBody">Stocking</button>
+          <button role="tab" id="tab-access" data-d="access" aria-controls="dBody">Access</button>
+        </div>
+        <div class="drawer__body" id="dBody" role="tabpanel" tabindex="0"></div>
+      </section>
+
+      <div id="map" role="application" aria-label="Map of Maine lakes and rivers"></div>
+    </div>
+  </main>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -139,48 +125,94 @@ h4{margin:12px 0 6px;font-size:9px;letter-spacing:2px;color:var(--dim);font-weig
 <script src="lakes_counties.js"></script>
 <script>
 /* LAKES comes from lakes_data.js, which build_data.py generates from the spreadsheet. */
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n==null?'n/a':n.toLocaleString();
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const plural=(n,one,many)=>`${n.toLocaleString()} ${n===1?one:many||one+'s'}`;
+const ico=n=>`<svg class="icon" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const cssVar=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const MOBILE=matchMedia('(max-width:1024px)'), CALM=matchMedia('(prefers-reduced-motion:reduce)');
 LAKES.forEach(l=>{l.species=l.species.map(([i,s])=>[SPN[i],STAT[s]])}); /* species are stored as short codes to keep the file small */
 
-const CAT={cold:{c:'#38d9f5',n:'Coldwater fisheries'},warm:{c:'#4ade80',n:'Warmwater fisheries'},mixed:{c:'#f472b6',n:'Mixed fisheries'},none:{c:'#a6adc0',n:'No principal fishery'}};
+const CAT={cold:{n:'Coldwater fisheries',one:'Coldwater fishery'},warm:{n:'Warmwater fisheries',one:'Warmwater fishery'},mixed:{n:'Mixed fisheries',one:'Mixed fishery'},none:{n:'No principal fishery',one:'No principal fishery'}};
+Object.keys(CAT).forEach(k=>CAT[k].c=cssVar('--cat-'+k));
+const COL={navy:cssVar('--navy'),river:cssVar('--river'),minor:cssVar('--river-minor'),halo:cssVar('--halo'),forest:cssVar('--forest'),brick:cssVar('--brick')};
+const COUNTY_NAMES=['Androscoggin','Aroostook','Cumberland','Franklin','Hancock','Kennebec','Knox','Lincoln','Oxford','Penobscot','Piscataquis','Sagadahoc','Somerset','Waldo','Washington','York'];
 function category(l){
   const p=l.principal.join(' ').toLowerCase();
   const cold=/trout|salmon|charr|splake|whitefish|cusk|togue/.test(p), warm=/bass|pickerel|perch|pike|crappie|sunfish|bullhead/.test(p);
   return cold&&warm?'mixed':cold?'cold':warm?'warm':'none';
 }
 
+function toast(msg){
+  $('.toast')?.remove();
+  const n=document.createElement('div');n.className='toast';n.setAttribute('role','status');
+  n.innerHTML=`<span></span><button class="btn btn--icon" aria-label="Dismiss">${ico('x')}</button>`;
+  document.body.appendChild(n);n.firstChild.textContent=msg;
+  n.lastChild.onclick=()=>n.remove();
+}
+
 /* ---------- map ---------- */
 const map=L.map('map',{zoomControl:false,preferCanvas:true,renderer:L.canvas({tolerance:5}),minZoom:6,maxZoom:18,zoomSnap:.5}).setView([45.3,-69.2],7);
-L.control.zoom({position:'bottomright'}).addTo(map);
-map.setMaxBounds([[42.5,-72.5],[48.2,-66.0]]);
-const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+map.setMaxBounds([[39.5,-76],[50,-62.5]]); /* roomy, so southern waters can sit above the open drawer */
+const MAINE=L.latLngBounds([[42.95,-71.1],[47.47,-66.9]]);
+const OSM='https://tile.openstreetmap.org/{z}/{x}/{y}.png', OSM_BY='© OpenStreetMap contributors, lake data: Maine DEP / MDIFW';
 const BASES={
-  dark:['DARK',L.tileLayer(OSM,{attribution:'© OpenStreetMap contributors · lake data: Maine DEP / MDIFW',maxZoom:19,className:'dark-tiles'})],
-  osm:['STREET',L.tileLayer(OSM,{attribution:'© OpenStreetMap contributors',maxZoom:19})],
-  topo:['TOPO',L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap (CC-BY-SA)',subdomains:'abc',maxZoom:17})],
+  field:['Field',L.tileLayer(OSM,{attribution:OSM_BY,maxZoom:19,className:'tiles-field'})],
+  topo:['Topo',L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap (CC-BY-SA)',subdomains:'abc',maxZoom:17})],
+  osm:['Street',L.tileLayer(OSM,{attribution:OSM_BY,maxZoom:19})],
+  dark:['Dark',L.tileLayer(OSM,{attribution:OSM_BY,maxZoom:19,className:'tiles-dark'})],
 };
-let base='dark';BASES.dark[1].addTo(map);
+let base='field';BASES.field[1].addTo(map);
 /* If the background pictures cannot load (offline, or a page that blocks outside images), say so once. */
 let tileErrs=0;
 Object.values(BASES).forEach(([,t])=>t.on('tileerror',()=>{
-  if(++tileErrs!==6)return;
-  const n=document.createElement('div');n.className='panel';
-  n.style.cssText='left:50%;top:12px;transform:translateX(-50%);padding:8px 14px;color:#e8c27a;max-width:420px;line-height:1.5;cursor:pointer';
-  n.textContent='The background map pictures could not load here. Lake outlines, county lines and all the data still work. (click to dismiss)';
-  n.onclick=()=>n.remove();document.body.appendChild(n);
+  if(++tileErrs===6)toast('The background map could not load. Lake outlines, county lines and all the data still work.');
 }));
+
+/* controls down the right edge */
+L.control.zoom({position:'topright'}).addTo(map);
+const Tools=L.Control.extend({options:{position:'topright'},onAdd(){
+  const bar=L.DomUtil.create('div','leaflet-bar');
+  const add=(id,icon,label,fn)=>{const a=L.DomUtil.create('a','',bar);a.id=id;a.href='#';a.title=label;a.setAttribute('role','button');a.setAttribute('aria-label',label);a.innerHTML=ico(icon);
+    L.DomEvent.disableClickPropagation(a);L.DomEvent.on(a,'click',e=>{L.DomEvent.preventDefault(e);fn()})};
+  add('ctlLocate','locate','Show my location',()=>map.locate({enableHighAccuracy:true,timeout:10000}));
+  if(document.fullscreenEnabled)add('ctlFull','full','Toggle full screen',()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen());
+  return bar;
+}});
+new Tools().addTo(map);
+let youMk=null;
+map.on('locationfound',e=>{
+  if(!MAINE.contains(e.latlng))return toast('Your location is outside Maine, so it is not on this map.');
+  youMk?.remove();
+  youMk=L.marker(e.latlng,{icon:L.divIcon({className:'',html:'<div class="youpin"></div>',iconSize:[18,18],iconAnchor:[9,9]}),title:'Your location'}).addTo(map);
+  flyPoint(e.latlng,12);
+});
+map.on('locationerror',()=>toast('Your location is not available. Allow location access for this site, then try again.'));
+
+/* Keep what we fly to clear of the panel, toolbar and drawer. */
+function pads(){
+  const {x,y}=map.getSize(), m=MOBILE.matches;
+  const left=!m&&openTab?344:24, top=m?72:24, right=72, bottom=drawerH()+24;
+  return {paddingTopLeft:[Math.min(left,x*.5),Math.min(top,y*.3)],paddingBottomRight:[Math.min(right,x*.3),Math.min(bottom,y*.6)]};
+}
+function fly(bounds,maxZoom){
+  const o={...pads(),maxZoom};
+  if(CALM.matches)map.fitBounds(bounds,{...o,animate:false});else map.flyToBounds(bounds,{...o,duration:.8});
+}
+const flyPoint=(ll,z)=>fly(L.latLngBounds([ll,ll]),z);
 
 const ctyPoly={};
 Object.entries(typeof COUNTIES!=='undefined'?COUNTIES:{}).forEach(([n,rings])=>{
-  const p=L.polygon(rings,{color:'#e8a838',weight:1,opacity:.35,fill:false,dashArray:'5 5',interactive:false}).addTo(map);
-  p.bindTooltip(n+' Co.',{permanent:true,direction:'center',className:'cty-lbl'});
+  const p=L.polygon(rings,{color:COL.forest,weight:1,opacity:.45,fill:false,dashArray:'5 5',interactive:false}).addTo(map);
+  p.bindTooltip(n,{permanent:true,direction:'center',className:'cty-lbl'});
   ctyPoly[n]=p;
 });
-const polyGroup=L.layerGroup().addTo(map), pinGroup=L.layerGroup().addTo(map), siteGroup=L.layerGroup().addTo(map);
-const state={cold:true,warm:true,mixed:true,none:true,labels:true,ramps:true,rivers:true,sections:true,dams:true,county:null};
-let current=null,curStream=null,streamsReady=false;
+const haloGroup=L.layerGroup().addTo(map), polyGroup=L.layerGroup().addTo(map), pinGroup=L.layerGroup().addTo(map), siteGroup=L.layerGroup().addTo(map);
+const state={cold:true,warm:true,mixed:true,none:true,labels:true,ramps:true,rivers:true,sections:true,dams:true,county:null,water:'all'};
+let current=null,curStream=null,streamsReady=false,regsState='loading',openTab=null,exTab='lakes';
+const pinIcon=c=>L.divIcon({className:'',html:`<div class="pin" style="--c:${c}"></div>`,iconSize:[13,13],iconAnchor:[6.5,6.5]});
 
 LAKES.forEach(l=>{
   const k=l.cat=category(l);
@@ -189,8 +221,7 @@ LAKES.forEach(l=>{
   l.pr=new Set([...l.principal,...l.species.filter(s=>s[1]==='Principal Fishery').map(s=>s[0])].map(s=>s.toLowerCase()));
   l.pass=true;
   l.hay=[l.name,l.aka.join(' '),l.midas,l.cty.join(' '),l.species.filter(s=>s[1]!=='Extirpated').map(s=>s[0]).join(' ')].join(' ').toLowerCase();
-  const icon=L.divIcon({className:'',html:`<div class="pin" style="background:${CAT[k].c};color:${CAT[k].c}"></div>`,iconSize:[14,14],iconAnchor:[7,7]});
-  l.marker=L.marker(l.ll,{icon,title:l.name}).on('click',()=>openLake(l));
+  l.marker=L.marker(l.ll,{icon:pinIcon(CAT[k].c),title:l.name}).on('click',()=>openLake(l));
   l.marker.bindTooltip(esc(l.short),{permanent:true,direction:'right',offset:[9,0],className:'lbl'});
 });
 LAKES.sort((a,b)=>(b.acres||0)-(a.acres||0)||a.name.localeCompare(b.name));
@@ -200,16 +231,17 @@ const acres=l=>l.acres||0; /* a few small ponds have no mapped area */
 const minAcres=z=>z>=12?0:z>=11?150:z>=10?450:z>=9?1200:z>=8?3000:8000;
 const inCounty=l=>!state.county||l.cty.includes(state.county);
 
-/* ---------- fish-targeting filters ---------- */
-const F={sp:new Set(),all:false,principal:false,stocked:0,minAcres:0,minDepth:0,launch:false,clean:false,clear:false,heritage:false};
+/* ---------- filters ---------- */
+/* sp, all and launch apply to lakes and rivers alike; the rest of F is for lakes and RV is for rivers. */
+const F0={all:false,principal:false,stocked:0,minAcres:0,minDepth:0,launch:false,clean:false,clear:false,heritage:false};
+const RV0={fishing:true,book:false,regs:false,dam:false};
+const F={sp:new Set(),...F0}, RV={...RV0};
 const FISH=['landlocked salmon','brook trout','lake trout','brown trout','rainbow trout','splake','arctic charr','lake whitefish','cusk',
   'smallmouth bass','largemouth bass','chain pickerel','northern pike','white perch','yellow perch','black crappie'];
-const cap=s=>s[0].toUpperCase()+s.slice(1);
+const RFISH_MIN=3;
+const wants=pool=>{const w=[...F.sp];return F.all?w.every(s=>pool.has(s)):w.some(s=>pool.has(s))};
 function passes(l){
-  if(F.sp.size){
-    const pool=F.principal?l.pr:l.sp,want=[...F.sp];
-    if(F.all?!want.every(s=>pool.has(s)):!want.some(s=>pool.has(s)))return false;
-  }
+  if(F.sp.size&&!wants(F.principal?l.pr:l.sp))return false;
   if(F.stocked&&!(l.lastStocked&&+l.lastStocked.slice(0,4)>=F.stocked))return false;
   if(F.minAcres&&!(l.acres>=F.minAcres))return false;
   if(F.minDepth&&!(l.max>=F.minDepth))return false;
@@ -219,53 +251,228 @@ function passes(l){
   if(F.heritage&&!l.heritage)return false;
   return true;
 }
-const filtersOn=()=>F.sp.size||F.stocked||F.minAcres||F.minDepth||F.launch||F.clean||F.clear||F.heritage;
-const vis=l=>state[l.cat]&&inCounty(l)&&l.pass;
-function applyFilters(){
-  LAKES.forEach(l=>l.pass=passes(l));
-  refresh();renderList();
+function rpass(s){
+  if(RV.fishing&&!s.tier&&!((RV.dam&&s.dams.length)||(F.launch&&s.sites.length)))return false;
+  if(F.sp.size&&!wants(s.sp))return false;
+  if(RV.book&&!(s.notes||s.season||s.book))return false;
+  if(RV.regs&&!(s.regCodes.length||s.regs))return false;
+  if(F.launch&&!s.sites.length)return false;
+  if(RV.dam&&!s.dams.length)return false;
+  return true;
 }
-(function buildFilters(){
-  const box=$('#filters');
-  const counts=FISH.map(n=>[n,LAKES.filter(l=>l.sp.has(n)).length]).filter(c=>c[1]);
-  box.innerHTML=`<div class="frow" style="margin-top:0"><span>County</span><select id="fCounty"><option value="">All Maine</option></select></div>
-    <div class="chips" id="fFish"></div>
-    <div class="seg" id="fMode" style="margin-top:8px"><button class="act" data-m="any">ANY SELECTED</button><button data-m="all">ALL SELECTED</button></div>
-    <div id="fTogs" style="margin-top:8px"></div>
-    <div class="frow"><span>Stocked</span><select id="fStock"><option value="0">Any</option><option value="2025">Since 2025</option><option value="2022">Since 2022</option><option value="2010">Ever (2010+)</option></select></div>
-    <div class="frow"><span>Size</span><select id="fAcres"><option value="0">Any</option><option value="50">50+ acres</option><option value="100">100+ acres</option><option value="500">500+ acres</option><option value="1000">1,000+ acres</option><option value="5000">5,000+ acres</option></select></div>
-    <div class="frow"><span>Max depth</span><select id="fDepth"><option value="0">Any</option><option value="20">20+ ft</option><option value="50">50+ ft</option><option value="100">100+ ft</option><option value="150">150+ ft</option></select></div>
-    <div class="seg" style="margin-top:8px"><button id="fReset">RESET</button><button id="fZoom">ZOOM TO MATCHES</button></div>`;
-  ['Androscoggin','Aroostook','Cumberland','Franklin','Hancock','Kennebec','Knox','Lincoln','Oxford','Penobscot','Piscataquis','Sagadahoc','Somerset','Waldo','Washington','York']
-    .forEach(c=>$('#fCounty').insertAdjacentHTML('beforeend',`<option>${c}</option>`));
-  $('#fCounty').onchange=e=>{const c=e.target.value.toUpperCase()||'ALL MAINE';[...$('#regions').children].find(b=>b.textContent===c).click()};
-  counts.forEach(([n,c])=>{
-    const b=document.createElement('button');b.className='fchip';b.dataset.s=n;b.innerHTML=`${cap(n)}<small>${c}</small>`;
-    b.onclick=()=>{F.sp.has(n)?F.sp.delete(n):F.sp.add(n);b.classList.toggle('act',F.sp.has(n));applyFilters()};
-    $('#fFish').appendChild(b);
-  });
-  $('#fMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.all=b.dataset.m==='all';
-    [...$('#fMode').children].forEach(x=>x.classList.toggle('act',x===b));applyFilters()};
-  [['principal','Only where it is a principal fishery'],['launch','Has a public boat launch'],['clean','No invasive plants'],['clear','Crystal-clear water'],['heritage','Native brook trout water']].forEach(([k,n])=>{
-    const d=document.createElement('div');d.className='row';d.innerHTML=`<span>${n}</span><span class="tog" style="margin-left:auto"></span>`;
-    d.onclick=()=>{F[k]=!F[k];d.classList.toggle('on',F[k]);applyFilters()};$('#fTogs').appendChild(d);
-  });
-  [['fStock','stocked'],['fAcres','minAcres'],['fDepth','minDepth']].forEach(([id,k])=>{$('#'+id).onchange=e=>{F[k]=+e.target.value;applyFilters()}});
-  $('#fReset').onclick=()=>{Object.assign(F,{sp:new Set(),all:false,principal:false,stocked:0,minAcres:0,minDepth:0,launch:false,clean:false,clear:false,heritage:false});
-    document.querySelectorAll('#filters .fchip,#fTogs .row').forEach(x=>x.classList.remove('act','on'));
-    [...$('#fMode').children].forEach((x,i)=>x.classList.toggle('act',i===0));
-    ['fStock','fAcres','fDepth'].forEach(id=>$('#'+id).value='0');
-    $('#regions').firstChild.click();applyFilters()};
-  $('#fZoom').onclick=()=>{const m=LAKES.filter(vis);if(!m.length)return;
-    map.flyToBounds(L.latLngBounds(m.map(l=>l.ll)),{paddingTopLeft:[300,40],paddingBottomRight:[40,60],maxZoom:12,duration:1})};
-})();
-const siteIcon=L.divIcon({className:'',html:'<div class="ramp"></div>',iconSize:[12,12],iconAnchor:[6,6]});
+const vis=l=>state.water!=='rivers'&&state[l.cat]&&inCounty(l)&&l.pass;
+const rvis=s=>state.water!=='lakes'&&s.pass&&inCounty(s);
 
+/* Every active filter, with the way to remove it: drives the tokens, the badges and Reset. */
+function activeFilters(){
+  const a=[], add=(on,label,off)=>on&&a.push({label,off});
+  F.sp.forEach(s=>add(true,cap(s),()=>F.sp.delete(s)));
+  add(F.sp.size>1&&F.all,'All selected fish',()=>F.all=false);
+  add(F.sp.size&&F.principal,'Principal fishery',()=>F.principal=false);
+  add(state.county,state.county+' County',()=>state.county=null);
+  add(state.water!=='all',state.water==='lakes'?'Lakes only':'Rivers only',()=>state.water='all');
+  add(F.launch,'Public access',()=>F.launch=false);
+  add(F.heritage,'Native brook trout',()=>F.heritage=false);
+  add(F.stocked,'Stocked since '+F.stocked,()=>F.stocked=0);
+  add(F.minAcres,`${fmt(F.minAcres)}+ acres`,()=>F.minAcres=0);
+  add(F.minDepth,`${F.minDepth}+ ft deep`,()=>F.minDepth=0);
+  add(F.clean,'No invasive plants',()=>F.clean=false);
+  add(F.clear,'Crystal-clear water',()=>F.clear=false);
+  add(!RV.fishing,'All named rivers',()=>RV.fishing=true);
+  add(RV.book,'Guide-book rivers',()=>RV.book=false);
+  add(RV.regs,'Rivers with special rules',()=>RV.regs=false);
+  add(RV.dam,'Rivers with a dam',()=>RV.dam=false);
+  return a;
+}
+const syncers=[]; /* each control registers a function that redraws it from F, RV and state */
+let lastCounty=null;
+function apply(){
+  LAKES.forEach(l=>l.pass=passes(l));
+  if(streamsReady)STREAMS.forEach(s=>s.pass=rpass(s));
+  if(state.water!=='all')exTab=state.water;
+  if(state.county!==lastCounty){
+    lastCounty=state.county;
+    const w=current||curStream;
+    if(w&&!inCounty(w))closeDetail();
+    fly(state.county&&ctyPoly[state.county]?ctyPoly[state.county].getBounds():MAINE,11);
+  }
+  refresh();renderList();syncUI();
+}
+function syncUI(){
+  syncers.forEach(f=>f());
+  const act=activeFilters();
+  $$('[data-active]').forEach(b=>b.textContent=act.length||'');
+  $('#reset').disabled=!act.length&&!F.principal&&!F.all;
+  $('#tokens').innerHTML=act.map((t,i)=>`<button class="token" data-i="${i}" aria-label="Remove filter: ${esc(t.label)}">${esc(t.label)}${ico('x')}</button>`).join('');
+  const nl=LAKES.filter(vis).length, nr=streamsReady?STREAMS.filter(rvis).length:0;
+  const txt=state.water==='lakes'?plural(nl,'lake'):state.water==='rivers'?plural(nr,'river'):`${plural(nl,'lake')}, ${plural(nr,'river')}`;
+  $('#matches').textContent=txt;$('#doneFilters').textContent='Show '+txt;
+  $('#zoomMatches').disabled=!(nl+nr);
+}
+$('#tokens').onclick=e=>{const b=e.target.closest('.token');if(!b)return;activeFilters()[b.dataset.i].off();apply();($('.token')||$('#closePanel')).focus()};
+$('#reset').onclick=()=>{F.sp.clear();Object.assign(F,F0);Object.assign(RV,RV0);state.county=null;state.water='all';apply()};
+$('#zoomMatches').onclick=()=>{
+  const lakes=state.water!=='rivers'&&!(openTab==='explore'&&exTab==='rivers')?LAKES.filter(vis).map(l=>l.ll):[];
+  const rivers=streamsReady&&!(openTab==='explore'&&exTab==='lakes')?STREAMS.filter(rvis).map(s=>s.ll):[];
+  const pts=lakes.concat(rivers);if(!pts.length)return;
+  if(MOBILE.matches)showPanel(null);
+  fly(L.latLngBounds(pts),12);
+};
+
+/* ---------- control builders ---------- */
+function mkSwitch(host,label,get,set,{color,mark='',count,after=apply}={}){
+  const b=document.createElement('button');b.className='switch';b.setAttribute('role','switch');
+  b.innerHTML=`${color?`<span class="sw ${mark}" style="--c:${color}"></span>`:''}<span>${label}${count!=null?` <small>${fmt(count)}</small>`:''}</span><span class="switch__track"></span>`;
+  b.onclick=()=>{set(!get());after()};
+  syncers.push(()=>b.setAttribute('aria-checked',!!get()));
+  $(host).appendChild(b);
+}
+function mkPick(host,label,key,opts){
+  const d=document.createElement('label');d.className='pick';
+  d.innerHTML=`<span>${label}</span><select>${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select>`;
+  const s=d.querySelector('select');s.onchange=()=>{F[key]=+s.value;apply()};
+  syncers.push(()=>s.value=F[key]);
+  $(host).appendChild(d);
+}
+function mkSeg(host,attr,get,set){
+  $(host).addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset[attr])});
+  syncers.push(()=>[...$(host).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===get())));
+}
+/* Dropdown filter: a button, an optional find box and a list of options. */
+const dropdowns=[];
+function mkDropdown(id,{name,find,multi,options,isOn,pick,label}){
+  const root=$('#'+id);
+  root.innerHTML=`<button class="dd__btn" aria-haspopup="listbox" aria-expanded="false"><span></span>${ico('down')}</button>
+    <div class="dd__pop" hidden>${find?`<input class="dd__find" type="search" placeholder="${find}" aria-label="${find}" autocomplete="off">`:''}<div class="dd__list" role="listbox" aria-label="${name}"${multi?' aria-multiselectable="true"':''}></div></div>`;
+  const btn=root.querySelector('.dd__btn'), pop=root.querySelector('.dd__pop'), inp=root.querySelector('.dd__find'), list=root.querySelector('.dd__list');
+  const sync=()=>{
+    const t=label();btn.firstChild.textContent=t||name;btn.setAttribute('aria-label',t?`${name}: ${t}`:name);
+    root.classList.toggle('is-active',!!t);
+    [...list.children].forEach(o=>o.dataset.v!=null&&o.setAttribute('aria-selected',isOn(o.dataset.v)));
+  };
+  const draw=()=>{
+    const q=(inp?.value||'').trim().toLowerCase(), rows=options().filter(o=>!q||o.t.toLowerCase().includes(q));
+    list.innerHTML=rows.map(o=>`<button class="opt" role="option"${multi?' data-multi':''} data-v="${esc(o.v)}"><span class="opt__mark"></span><span>${esc(o.t)}</span>${o.n!=null?`<span class="opt__n">${fmt(o.n)}</span>`:''}</button>`).join('')||'<p class="note" style="padding:10px">Nothing matches. Try a shorter word.</p>';
+    sync();
+  };
+  const dd={root,close(refocus){if(pop.hidden)return;pop.hidden=true;btn.setAttribute('aria-expanded','false');if(refocus)btn.focus()},draw};
+  const open=()=>{
+    dropdowns.forEach(d=>d.close());if(inp)inp.value='';draw();
+    root.classList.toggle('is-right',btn.getBoundingClientRect().left+280>innerWidth);
+    pop.hidden=false;btn.setAttribute('aria-expanded','true');
+    if(MOBILE.matches)root.scrollIntoView({block:'nearest'});else (inp||list.firstChild).focus();
+  };
+  btn.onclick=()=>pop.hidden?open():dd.close();
+  if(inp)inp.oninput=draw;
+  list.onclick=e=>{const o=e.target.closest('.opt');if(!o)return;pick(o.dataset.v);if(!multi)dd.close(true);apply()};
+  root.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!pop.hidden){e.stopPropagation();e.preventDefault();dd.close(true);return}
+    if(e.key==='Enter'&&e.target===inp){list.querySelector('.opt')?.click();return}
+    if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+    e.preventDefault();
+    if(pop.hidden)return open();
+    const all=[...(inp?[inp]:[]),...list.querySelectorAll('.opt')], i=all.indexOf(document.activeElement);
+    all[Math.max(0,Math.min(all.length-1,i+(e.key==='ArrowDown'?1:-1)))].focus();
+  });
+  root.addEventListener('focusout',e=>{if(!MOBILE.matches&&e.relatedTarget&&!root.contains(e.relatedTarget))dd.close()});
+  dropdowns.push(dd);syncers.push(sync);
+}
+document.addEventListener('pointerdown',e=>dropdowns.forEach(d=>!d.root.contains(e.target)&&!MOBILE.matches&&d.close()));
+
+/* ---------- species ---------- */
+let SPECIES=[]; /* [name, lakes, rivers] */
+function buildSpecies(){
+  const river={};
+  if(streamsReady)STREAMS.forEach(s=>s.tier&&s.sp.forEach(n=>river[n]=(river[n]||0)+1));
+  const extra=Object.keys(river).filter(n=>river[n]>=RFISH_MIN&&!FISH.includes(n)).sort((a,b)=>river[b]-river[a]);
+  SPECIES=[...FISH,...extra].map(n=>[n,LAKES.filter(l=>l.sp.has(n)).length,river[n]||0]).filter(r=>r[1]+r[2]);
+  $('#spList').innerHTML=SPECIES.map(([n,a,b])=>`<button class="opt" data-v="${esc(n)}"><span class="opt__mark"></span><span>${esc(cap(n))}</span><span class="opt__n" aria-label="${a} lakes">${fmt(a)}</span><span class="opt__n" aria-label="${b} rivers">${streamsReady?fmt(b):'…'}</span></button>`).join('');
+}
+const flipSpecies=v=>F.sp.has(v)?F.sp.delete(v):F.sp.add(v);
+$('#spList').onclick=e=>{const o=e.target.closest('.opt');if(o){flipSpecies(o.dataset.v);apply()}};
+syncers.push(()=>[...$('#spList').children].forEach(o=>o.setAttribute('aria-pressed',F.sp.has(o.dataset.v))));
+buildSpecies();
+
+mkDropdown('ddSpecies',{name:'Species',find:'Find a fish',multi:true,options:()=>SPECIES.map(([n,a,b])=>({v:n,t:cap(n),n:a+b})),isOn:v=>F.sp.has(v),pick:flipSpecies,
+  label:()=>F.sp.size?cap([...F.sp][0])+(F.sp.size>1?` +${F.sp.size-1}`:''):''});
+mkDropdown('ddCounty',{name:'County',find:'Find a county',options:()=>[{v:'',t:'All Maine'},...COUNTY_NAMES.map(c=>({v:c,t:c}))],isOn:v=>(state.county||'')===v,pick:v=>state.county=v||null,label:()=>state.county});
+mkDropdown('ddWater',{name:'Water type',options:()=>[{v:'all',t:'All waters'},{v:'lakes',t:'Lakes and ponds'},{v:'rivers',t:'Rivers and streams'}],isOn:v=>state.water===v,pick:v=>state.water=v,label:()=>({lakes:'Lakes and ponds',rivers:'Rivers and streams'})[state.water]});
+mkDropdown('ddAccess',{name:'Access',options:()=>[{v:'',t:'Any access'},{v:'1',t:'Public launch or access point'}],isOn:v=>F.launch===!!v,pick:v=>F.launch=!!v,label:()=>F.launch?'Public access':''});
+
+/* ---------- panel contents ---------- */
+mkSeg('#spMode','m',()=>F.all?'all':'any',m=>{F.all=m==='all';apply()});
+mkSwitch('#spLake','Selected fish are a principal fishery',()=>F.principal,v=>F.principal=v);
+mkSwitch('#spLake','Native brook trout water',()=>F.heritage,v=>F.heritage=v);
+mkPick('#spLake','Stocked','stocked',[[0,'Any'],[2025,'Since 2025'],[2022,'Since 2022'],[2010,'Ever (2010+)']]);
+mkPick('#lakeMore','Size','minAcres',[[0,'Any'],[50,'50+ acres'],[100,'100+ acres'],[500,'500+ acres'],[1000,'1,000+ acres'],[5000,'5,000+ acres']]);
+mkPick('#lakeMore','Max depth','minDepth',[[0,'Any'],[20,'20+ ft'],[50,'50+ ft'],[100,'100+ ft'],[150,'150+ ft']]);
+mkSwitch('#lakeMore','No invasive plants',()=>F.clean,v=>F.clean=v);
+mkSwitch('#lakeMore','Crystal-clear water',()=>F.clear,v=>F.clear=v);
+mkSwitch('#riverMore','Only waters with fishing information',()=>RV.fishing,v=>RV.fishing=v);
+mkSwitch('#riverMore','Has fishing-guide notes (book)',()=>RV.book,v=>RV.book=v);
+mkSwitch('#riverMore','Has special regulations',()=>RV.regs,v=>RV.regs=v);
+mkSwitch('#acFilter','Public launch or access point',()=>F.launch,v=>F.launch=v);
+mkSwitch('#acFilter','A dam (rivers only)',()=>RV.dam,v=>RV.dam=v);
+const layerSwitch=(host,k,label,color,mark,count)=>mkSwitch(host,label,()=>state[k],v=>state[k]=v,{color,mark,count,after:()=>{refresh();renderList();syncUI()}});
+Object.keys(CAT).forEach(k=>layerSwitch('#lyLakes',k,CAT[k].n,CAT[k].c,'',LAKES.filter(l=>l.cat===k).length));
+layerSwitch('#lyOther','rivers','Rivers and streams',COL.river,'sw--line');
+layerSwitch('#lyOther','labels','Lake labels');
+['#lyOther','#acMarks'].forEach(h=>{
+  layerSwitch(h,'ramps','Boat launches',COL.navy,'sw--diamond');
+  layerSwitch(h,'sections','River sections (book)',COL.forest,'sw--ring');
+  layerSwitch(h,'dams','Dams',COL.brick);
+});
+$('#bases').innerHTML=Object.entries(BASES).map(([k,[t]])=>`<button data-b="${k}">${t}</button>`).join('');
+function setBase(k){map.removeLayer(BASES[base][1]);base=k;BASES[k][1].addTo(map).bringToBack();document.body.dataset.base=k;syncUI()}
+mkSeg('#bases','b',()=>base,setBase);
+mkSeg('#exTabs','x',()=>exTab,x=>{exTab=x;syncUI()});
+syncers.push(()=>$$('[data-x-pane]').forEach(p=>p.hidden=p.dataset.xPane!==exTab));
+
+/* ---------- navigation: one panel open at a time, the map never moves ---------- */
+const TITLES={explore:'Explore',species:'Species',access:'Access',layers:'Layers'};
+function showPanel(t){
+  openTab=t;
+  $('#panel').hidden=!t;$('#stage').classList.toggle('has-panel',!!t);
+  if(t)$('#panelTitle').textContent=TITLES[t];
+  $$('.tile').forEach(b=>b.setAttribute('aria-expanded',b.dataset.t===t));
+  $$('[data-sect]').forEach(s=>s.hidden=s.dataset.sect!==t);
+  $('#panelBody').scrollTop=0;
+}
+$$('.tile').forEach(b=>b.onclick=()=>showPanel(openTab===b.dataset.t?null:b.dataset.t));
+$('#closePanel').onclick=()=>{const t=openTab;showPanel(null);$(`.tile[data-t=${t}]`).focus()};
+function setNav(collapsed){
+  $('#nav').classList.toggle('is-collapsed',collapsed);
+  $('#navToggle').setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');
+}
+$('#navToggle').onclick=()=>setNav(!$('#nav').classList.contains('is-collapsed'));
+function sheet(open){
+  $('#filters').classList.toggle('is-open',open);$('#scrim').hidden=!open;
+  $('#openFilters').setAttribute('aria-expanded',open);
+  if(!open)dropdowns.forEach(d=>d.close());
+  (open?$('#closeFilters'):$('#openFilters')).focus();
+}
+$('#openFilters').onclick=()=>sheet(true);
+$('#closeFilters').onclick=$('#doneFilters').onclick=$('#scrim').onclick=()=>sheet(false);
+$('#filters').addEventListener('keydown',e=>{ /* keep Tab inside the open sheet */
+  if(e.key!=='Tab'||!$('#filters').classList.contains('is-open'))return;
+  const f=[...$('#filters').querySelectorAll('button,input')].filter(x=>!x.disabled&&x.offsetParent);
+  const edge=e.shiftKey?f[0]:f[f.length-1];
+  if(document.activeElement===edge){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if($('#filters').classList.contains('is-open'))sheet(false);
+  else if(MOBILE.matches&&openTab)$('#closePanel').click();
+  else if(current||curStream)dismiss();
+});
+
+/* ---------- drawing the map ---------- */
+const siteIcon=L.divIcon({className:'',html:'<div class="ramp"></div>',iconSize:[12,12],iconAnchor:[6,6]});
 function styleCounties(){
   const z=map.getZoom();
   Object.entries(ctyPoly).forEach(([n,p])=>{
     const sel=state.county===n;
-    p.setStyle(sel?{opacity:1,weight:2.5,dashArray:null}:{opacity:state.county?.12:.35,weight:1,dashArray:'5 5'});
+    p.setStyle(sel?{opacity:1,weight:2.5,dashArray:null}:{opacity:state.county?.2:.45,weight:1,dashArray:'5 5'});
     const el=p.getTooltip()&&p.getTooltip().getElement();
     if(el)el.style.display=(!state.county&&z<9)||(sel&&z<10)?'':'none';
   });
@@ -296,168 +503,215 @@ function refresh(){
       /* draw an outline only when it is big enough on screen to see (about 4 px) */
       const px=Math.max(l.bounds.getEast()-l.bounds.getWest(),(l.bounds.getNorth()-l.bounds.getSouth())*1.4)*256*Math.pow(2,z)/360;
       toggle(polyGroup,l.shape,sel||(ok&&z>=8&&px>=4&&view.intersects(l.bounds)));
-      if(l.hl!==sel){l.hl=sel;l.shape.setStyle(sel?{weight:2.5,fillOpacity:.4,opacity:1}:{weight:1,fillOpacity:.22,opacity:.85})}
+      if(l.hl!==sel){l.hl=sel;l.shape.setStyle(sel?{color:COL.navy,weight:2.5,fillOpacity:.5,opacity:1}:{color:CAT[l.cat].c,weight:1,fillOpacity:.35,opacity:.9})}
     }
     if(state.ramps&&(sel||(ok&&z>=11&&view.intersects(l.bounds||L.latLngBounds([l.ll])))))
-      (l.siteMk||(l.siteMk=l.sites.map(s=>L.marker(s.ll,{icon:siteIcon,zIndexOffset:500}).bindPopup(`<b>${esc(l.short)}</b><br>${esc(s.kind)}${s.town?' · '+esc(s.town):''}${s.info?'<br>'+esc(s.info):''}`)))).forEach(m=>siteGroup.addLayer(m));
+      (l.siteMk||(l.siteMk=l.sites.map(s=>L.marker(s.ll,{icon:siteIcon,zIndexOffset:500,title:`${s.kind}, ${l.short}`}).bindPopup(`<b>${esc(l.short)}</b><br>${esc(s.kind)}${s.town?', '+esc(s.town):''}${s.info?'<br>'+esc(s.info):''}`)))).forEach(m=>siteGroup.addLayer(m));
   });
   if(streamsReady)refreshRivers(z,view);
 }
 map.on('moveend',refresh);
-
-/* ---------- sidebar ---------- */
-[['cold',CAT.cold.n,CAT.cold.c],['warm',CAT.warm.n,CAT.warm.c],['mixed',CAT.mixed.n,CAT.mixed.c],['none',CAT.none.n,CAT.none.c],['labels','Lake labels','#9aa4bd'],['ramps','Boat launches (lakes &amp; rivers)','#e8a838'],['rivers','Rivers &amp; streams','#5aa9ff'],['sections','River sections (book)','#34d399'],['dams','Dams','#f87171']]
-.forEach(([k,n,c])=>{
-  const d=document.createElement('div');d.className='row on';
-  d.innerHTML=`<span class="dot" style="background:${c}"></span><span>${n}</span><span class="n" style="color:${c}">${CAT[k]?LAKES.filter(l=>l.cat===k).length:''}</span><span class="tog"></span>`;
-  d.onclick=()=>{state[k]=!state[k];d.classList.toggle('on',state[k]);refresh();renderList()};
-  $('#layers').appendChild(d);
-});
-const baseButtons={};
-Object.entries(BASES).forEach(([k,[label]])=>{
-  const b=baseButtons[k]=document.createElement('button');b.textContent=label;if(k===base)b.className='act';
-  b.onclick=()=>{map.removeLayer(BASES[base][1]);base=k;BASES[k][1].addTo(map).bringToBack();
-    Object.values(baseButtons).forEach(x=>x.className='');b.className='act'};
-  $('#bases').appendChild(b);
-});
-function mkRegion(label,county){
-  const b=document.createElement('button');b.textContent=label;
-  b.onclick=()=>{state.county=county;if($('#fCounty'))$('#fCounty').value=county||'';$('#regName').textContent=county?county.toUpperCase():'REGION';[...$('#regions').children].forEach(x=>x.classList.toggle('act',x===b));
-    if(current&&!inCounty(current))closeDetail();
-    if(county&&ctyPoly[county])map.flyToBounds(ctyPoly[county].getBounds(),{paddingTopLeft:[300,30],paddingBottomRight:[30,60],duration:1});
-    else map.flyTo([45.3,-69.2],7,{duration:1});
-    refresh();renderList()};
-  $('#regions').appendChild(b);return b;
+/* A wide mustard casing under the selected water, so it stands out on any basemap. */
+function drawHalo(){
+  haloGroup.clearLayers();
+  $$('.pin.is-selected').forEach(p=>p.classList.remove('is-selected'));
+  const o={color:COL.halo,weight:9,opacity:.65,fill:false,interactive:false,lineJoin:'round'};
+  if(current?.shape)haloGroup.addLayer(L.polygon(current.shape.getLatLngs(),o));
+  if(curStream&&STREAM_SHAPES[curStream.id])haloGroup.addLayer(L.polyline(STREAM_SHAPES[curStream.id],{...o,weight:rsize(curStream)*RZOOM[rband]+9}));
+  haloGroup.eachLayer(l=>l.bringToBack());
+  (current?.marker||curStream?.mk)?.getElement()?.querySelector('.pin')?.classList.add('is-selected');
 }
-mkRegion('ALL MAINE',null).classList.add('act');
-['Androscoggin','Aroostook','Cumberland','Franklin','Hancock','Kennebec','Knox','Lincoln','Oxford','Penobscot','Piscataquis','Sagadahoc','Somerset','Waldo','Washington','York'].forEach(c=>mkRegion(c.toUpperCase(),c));
 
+/* ---------- lists and search ---------- */
+const query=()=>$('#search').value.trim().toLowerCase();
+let rowsL=[],rowsR=[];
 function renderList(){
-  const q=$('#search').value.trim().toLowerCase();
-  const rows=LAKES.filter(l=>vis(l)&&(!q||l.hay.includes(q)));
-  const shown=rows.slice(0,400);
-  $('#list').innerHTML=shown.map(l=>`<div class="lk" data-id="${l.midas}"><span class="dot" style="background:${CAT[l.cat].c}"></span><span>${esc(l.short)}</span><span>${l.acres==null?'':l.acres<10?l.acres.toFixed(1)+' ac':fmt(Math.round(l.acres))+' ac'}</span></div>`).join('')
-    +(rows.length>shown.length?`<div class="status">Largest ${shown.length} shown. Search or pick a county to find the rest.</div>`:'');
-  $('#count').textContent=`(${rows.length})`;
-  $('#fres').textContent=filtersOn()?LAKES.filter(l=>l.pass&&inCounty(l)).length.toLocaleString():'';
-  $('#sLakes').textContent=fmt(rows.length);
-  $('#sAcres').textContent=fmt(Math.round(rows.reduce((s,l)=>s+l.acres,0)));
-  $('#sSpp').textContent=new Set(rows.flatMap(l=>l.species.filter(s=>s[1]!=='Extirpated').map(s=>s[0]))).size;
-  $('#sMax').textContent=fmt(Math.max(0,...rows.map(l=>l.max||0)));
+  const q=query();
+  rowsL=LAKES.filter(l=>vis(l)&&(!q||l.hay.includes(q)));
+  const shown=rowsL.slice(0,400);
+  $('#list').innerHTML=shown.map(l=>`<button class="lk" data-id="${l.midas}"${current===l?' aria-current="true"':''}><span class="sw" style="--c:${CAT[l.cat].c}"></span><span>${esc(l.short)}</span><span class="lk__n">${l.acres==null?'':l.acres<10?l.acres.toFixed(1)+' ac':fmt(Math.round(l.acres))+' ac'}</span></button>`).join('')
+    +(rowsL.length>shown.length?`<p class="note" style="padding-top:10px">Largest ${shown.length} shown. Search or pick a county to find the rest.</p>`:'');
+  $('#count').textContent=fmt(rowsL.length);
+  const spp=new Set(rowsL.flatMap(l=>l.species.filter(s=>s[1]!=='Extirpated').map(s=>s[0]))).size;
+  $('#stats').textContent=rowsL.length?`${fmt(Math.round(rowsL.reduce((s,l)=>s+acres(l),0)))} acres and ${plural(spp,'fish species','fish species')}. Deepest: ${fmt(rowsL.reduce((m,l)=>Math.max(m,l.max||0),0))} ft.`:'No lakes match. Try another name or reset the filters.';
   if(streamsReady)renderRivers();
 }
+function renderRivers(){
+  const q=query();
+  rowsR=STREAMS.filter(s=>rvis(s)&&(!q||s.hay.includes(q)));
+  const shown=rowsR.slice(0,300);
+  $('#rlist').innerHTML=shown.map(s=>`<button class="lk" data-id="${s.id}"${curStream===s?' aria-current="true"':''}><span class="sw sw--line" style="--c:${s.tier?COL.river:COL.minor}"></span><span>${esc(s.name)}</span><span class="lk__n">${s.mi==null?'':s.mi+' mi'}</span></button>`).join('')
+    +(rowsR.length>shown.length?`<p class="note" style="padding-top:10px">Longest ${shown.length} shown. Search or pick a county to find the rest.</p>`:'');
+  $('#rcount').textContent=fmt(rowsR.length);
+  $('#rstats').textContent=rowsR.length?`${STREAMS.filter(s=>s.tier).length} rivers and brooks have fishing information, out of ${fmt(STREAMS.length)} named waters.`:'No rivers match. Try another name or reset the filters.';
+}
 $('#list').onclick=e=>{const d=e.target.closest('.lk');if(d)openLake(LAKES.find(l=>l.midas==d.dataset.id))};
-let searchTimer;$('#search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderList,120)};
-const regsBlock=(codes,text)=>{
-  if(!codes.length&&!text)return '';
-  const key=typeof REG_CODES!=='undefined'?REG_CODES:{};
-  return (codes.length?`<div class="chips">${codes.map(c=>`<span class="chip p" title="${esc(key[c]||'')}">${esc(c)}</span>`).join('')}</div>`
-    +`<ul>${codes.filter(c=>key[c]).map(c=>`<li><b>${esc(c)}</b> — ${esc(key[c])}</li>`).join('')}</ul>`:'')
-    +(text?`<div class="regtxt">${esc(text)}</div>`:'')
-    +'<div class="status">Official MDIFW 2026 wording. A rule may cover only part of the water. General fishing law always applies; check the current MDIFW law book before fishing.</div>';
+$('#rlist').onclick=e=>{const d=e.target.closest('.lk');if(d)openRiver(d.dataset.id)};
+function runSearch(){
+  renderList();
+  if(!query())return;
+  if(openTab!=='explore')showPanel('explore');
+  if(exTab==='lakes'&&!rowsL.length&&rowsR.length)exTab='rivers';
+  else if(exTab==='rivers'&&!rowsR.length&&rowsL.length)exTab='lakes';
+  syncUI();
+}
+let searchTimer;$('#search').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(runSearch,120)};
+$('#search').onkeydown=e=>{
+  if(e.key!=='Enter'||!query())return;
+  clearTimeout(searchTimer);runSearch();
+  if(exTab==='rivers'?rowsR.length:rowsL.length)exTab==='rivers'?openStream(rowsR[0]):openLake(rowsL[0]);
 };
 
-/* ---------- detail panel ---------- */
+/* ---------- details drawer: peek (title only), half, full ---------- */
+let snap=null,dTab='overview',dTabs={},returnTo=null;
+function snapH(s){
+  const h=$('#stage').clientHeight, peek=$('#dHead').offsetHeight+4;
+  return s==='peek'?peek:s==='half'?Math.max(peek,Math.min(Math.round(h*.46),380)):s==='full'?h-(MOBILE.matches?64:40):0;
+}
+const drawerH=()=>snap?snapH(snap):0;
+function setSnap(s){
+  snap=s;$('#drawer').hidden=!s;
+  document.documentElement.style.setProperty('--drawer-h',drawerH()+'px');
+  $('#dToggle').setAttribute('aria-label',s==='peek'?'Expand details':'Collapse details');
+  $('#dToggle').firstElementChild.style.transform=s==='peek'?'rotate(180deg)':'';
+  $('#dTabs').inert=$('#dBody').inert=s==='peek';
+}
+$('#dToggle').onclick=()=>setSnap(snap==='peek'?'half':'peek');
+const SNAPS=['peek','half','full'];
+$('#grip').onkeydown=e=>{const d=e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0;if(!d)return;e.preventDefault();setSnap(SNAPS[Math.max(0,Math.min(2,SNAPS.indexOf(snap)+d))])};
+$('#grip').onclick=e=>{if(!dragged)setSnap(snap==='half'?'full':'half');dragged=false};
+let drag=null,dragged=false;
+$('#dHead').onpointerdown=e=>{if(e.button||e.target.closest('button:not(.grip)'))return;drag={y:e.clientY,h:drawerH()};dragged=false;$('#dHead').setPointerCapture(e.pointerId)};
+$('#dHead').onpointermove=e=>{
+  if(!drag)return;
+  const dy=drag.y-e.clientY;if(!dragged&&Math.abs(dy)<5)return;
+  dragged=true;$('#drawer').classList.add('is-dragging');
+  drag.now=Math.max(20,Math.min(snapH('full'),drag.h+dy));
+  document.documentElement.style.setProperty('--drawer-h',drag.now+'px');
+};
+$('#dHead').onpointerup=$('#dHead').onpointercancel=e=>{
+  if(!drag)return;
+  const h=drag.now, tap=!dragged;drag=null;$('#drawer').classList.remove('is-dragging');
+  if(tap){ /* pointer capture retargets the click, so handle a tap on the grip or title here */
+    if(e.type==='pointerup'&&(snap==='peek'||document.elementFromPoint(e.clientX,e.clientY)===$('#grip')))setSnap(snap==='half'?'full':'half');
+    dragged=true;return;
+  }
+  if(h<snapH('peek')*.65)return dismiss();
+  setSnap(SNAPS.reduce((a,b)=>Math.abs(snapH(b)-h)<Math.abs(snapH(a)-h)?b:a));
+};
+$('#dHead').addEventListener('click',()=>setTimeout(()=>dragged=false));
+
+const DT=$$('#dTabs button');
+function showDetailTab(t){
+  dTab=t;
+  DT.forEach(b=>{const on=b.dataset.d===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  $('#dBody').setAttribute('aria-labelledby','tab-'+t);
+  $('#dBody').innerHTML=dTabs[t]||'';$('#dBody').scrollTop=0;
+}
+$('#dTabs').onclick=e=>{const b=e.target.closest('button');if(b)showDetailTab(b.dataset.d)};
+$('#dTabs').onkeydown=e=>{const i=DT.findIndex(b=>b.dataset.d===dTab);
+  const n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:3}[e.key];if(n==null)return;
+  e.preventDefault();const b=DT[(n+4)%4];showDetailTab(b.dataset.d);b.focus()};
+$('#dBody').onclick=e=>{
+  const s=e.target.closest('[data-ll]'), b=e.target.closest('[data-setbase]');
+  if(s){if(snap==='full')setSnap('half');flyPoint(s.dataset.ll.split(',').map(Number),15)}
+  if(b)setBase(b.dataset.setbase);
+};
+function showDrawer(title,sub,tabs,stay){
+  $('#dName').textContent=title;$('#dName').title=title;$('#dSub').textContent=sub;
+  dTabs=tabs;
+  if(stay){const y=$('#dBody').scrollTop;showDetailTab(dTab);$('#dBody').scrollTop=y;return}
+  showDetailTab(dTab);
+  if(!$('#drawer').contains(document.activeElement))returnTo=document.activeElement;
+  if(MOBILE.matches&&openTab)showPanel(null);
+  setSnap(snap||'half');
+  setSnap(snap); /* measure again now that the title is laid out */
+  $('#dName').focus({preventScroll:true});
+}
+function closeDetail(){current=null;curStream=null;setSnap(null);refresh();drawHalo();renderList()}
+function dismiss(){closeDetail();if(returnTo?.isConnected&&returnTo.offsetParent)returnTo.focus({preventScroll:true});returnTo=null}
+$('#dClose').onclick=dismiss;
+
+/* ---------- details content ---------- */
+const sec=(h,b)=>b?`<div class="sec"><h3>${h}</h3>${b}</div>`:'';
+const kv=(k,v,cls)=>v==null||v===''?'':`<div class="kv"><span>${k}</span><span class="${cls||''}">${esc(v)}</span></div>`;
+const num=(k,v,unit)=>kv(k,v==null?'n/a':(typeof v==='number'?fmt(v):v)+(unit?' '+unit:''));
+const para=a=>a.length?`<p>${esc(a.join(', '))}</p>`:'';
+const note=t=>`<p class="note">${t}</p>`;
+const siteRow=(ll,parts)=>`<button class="site" data-ll="${ll.join(',')}"><span>${esc(parts.filter(Boolean).join(', '))}</span><span>Show on map</span></button>`;
+const cols=(...a)=>`<div class="cols">${a.join('')}</div>`;
+const LAWBOOK='https://www1.maine.gov/ifw/docs/25-MDIFW-23-FISHING-LAWBOOK-2026.pdf';
+const lawLink=`<div class="sec links"><a target="_blank" rel="noopener" href="${LAWBOOK}">MDIFW 2026 fishing law book (PDF)</a></div>`;
 function depthSVG(l){ /* schematic cross-section scaled to the depths, not real bathymetry */
   const W=360,H=70,p=(l.mean||l.max*.35)/l.max,my=8+(H-16)*p;
   const pts=[[0,8],[40,8+(my-8)*.4],[110,my],[180,H-8],[250,my+3],[320,8+(my-8)*.5],[360,8]];
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="M${pts.map(q=>q.join(',')).join(' L')} L${W},${H} L0,${H} Z" fill="#030a12" stroke="#38d9f5"/>
-  <line x1="0" x2="${W}" y1="${my}" y2="${my}" stroke="#e8a838" stroke-dasharray="4 4" stroke-width=".8"/>
-  <text x="6" y="${my-3}" fill="#e8a838" font-size="9" font-family="monospace">${l.mean?'mean '+l.mean+' ft':''}</text>
-  <text x="${W-6}" y="${H-12}" fill="#38d9f5" font-size="9" text-anchor="end" font-family="monospace">max ${l.max} ft</text></svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="M${pts.map(q=>q.join(',')).join(' L')} L${W},${H} L0,${H} Z" fill="${COL.navy}"/>
+  <line x1="0" x2="${W}" y1="${my}" y2="${my}" stroke="${COL.halo}" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/></svg>`;
 }
-const card=(label,v,unit)=>`<div class="card"><small>${label}</small><b>${v==null?'n/a':esc(typeof v==='number'?fmt(v):v)}${v!=null&&unit?` <em>${unit}</em>`:''}</b></div>`;
-const sec=(h,b)=>b?`<div class="sec"><h5>${h}</h5>${b}</div>`:'';
-const kv=(k,v,cls)=>v==null||v===''?'':`<div class="kv"><span>${k}</span><span class="${cls||''}">${esc(v)}</span></div>`;
-const chips=(a,cls)=>a.length?`<div class="chips">${a.map(s=>`<span class="chip ${cls||''}">${esc(s)}</span>`).join('')}</div>`:'';
+function regsTab(codes,text,extra=''){
+  const key=typeof REG_CODES!=='undefined'?REG_CODES:{};
+  const wait=regsState==='loading'?note('Loading the official rules…'):regsState==='failed'?'<p class="warn">The official rules could not load. Reload the page, or use the law book below.</p>':'';
+  const none=!codes.length&&!text;
+  return `<div>${none?(wait||`<div class="sec"><h3>Special regulations (2026)</h3><p>None listed here for this water. That does not mean it is open or unrestricted: general fishing law still applies.</p></div>`)
+    :sec('Special regulations (2026)',codes.map(c=>`<div class="rule"><b>${esc(c)}</b><span>${esc(key[c]||'See the MDIFW law book.')}</span></div>`).join('')||' ')
+    +wait+(text?sec('Official wording',`<p class="regtxt">${esc(text)}</p>`):'')
+    +`<div class="sec"><p class="warn">Official MDIFW 2026 wording. A rule may cover only part of the water. General fishing law always applies; check the current MDIFW law book before fishing.</p></div>`}${extra}${lawLink}</div>`;
+}
+const stockTab=w=>w.stocked.length
+  ?sec('Stocking 2010–2026',kv('Species',w.stocked.join('; '))+kv('Last stocked',w.lastStocked)+kv('Total fish stocked',w.totalStocked==null?null:fmt(w.totalStocked))+kv('Years stocked',w.yearsStocked))
+  :sec('Stocking 2010–2026','<p>No stocking recorded.</p>');
 
-function openLake(l,stay){ /* stay: redraw the panel only, without moving the map */
+function openLake(l,stay){ /* stay: redraw the drawer only, without moving the map */
   current=l;curStream=null;
-  if(stay){}
-  else if(l.bounds)map.flyToBounds(l.bounds,{paddingTopLeft:[300,50],paddingBottomRight:[440,50],maxZoom:14,duration:1});
-  else map.flyTo(l.ll,13,{duration:1});
-  $('#dName').textContent=l.name;
-  $('#dSub').textContent=`${l.cty.join(' / ')} County · MIDAS ${String(l.midas).padStart(4,'0')}${l.aka.length?' · also listed as '+l.aka.join(', '):''}`;
   const present=l.species.filter(s=>s[1]!=='Extirpated');
   const principal=present.filter(s=>s[1]==='Principal Fishery').map(s=>s[0]);
   const others=present.filter(s=>s[1]!=='Principal Fishery').map(s=>s[0]);
   const gone=l.species.filter(s=>s[1]==='Extirpated').map(s=>s[0]);
   const q=encodeURIComponent(l.short+' Maine');
-  $('#dBody').innerHTML=`
-  <div class="grid">${card('SURFACE AREA',l.acres==null?null:l.acres<10?+l.acres.toFixed(2):Math.round(l.acres),'ac')}${card('MAX DEPTH',l.max,'ft')}${card('MEAN DEPTH',l.mean,'ft')}
-    ${card('ELEVATION',l.elev,'ft')}${card('FISH SPECIES',present.length||null)}${card('TYPE',l.type)}</div>
-  <div class="status">Depths come from DEP sounding points; mean depth is calculated from them.</div>
-  ${sec('PRINCIPAL FISHERIES',chips(principal.length?principal:l.principal,'p')||'<p>None designated in the MDIFW data.</p>')}
-  ${sec('OTHER FISH PRESENT',chips(others)||(present.length?'':'<p>No species list available.</p>'))}
-  ${sec('FISHERY DETAILS',kv('Type (inferred)',l.fishery)+kv('Heritage fish',l.heritage)+kv('No longer present',l.extirpated||gone.join(', ')))}
-  ${sec('STOCKING 2010–2026',l.stocked.length?kv('Species',l.stocked.join('; '))+kv('Last stocked',l.lastStocked)+kv('Total fish stocked',l.totalStocked==null?null:fmt(l.totalStocked))+kv('Years stocked',l.yearsStocked):'<p>No stocking recorded.</p>')}
-  ${sec('SPECIAL REGULATIONS (2026)',regsBlock(l.regCodes||[],typeof LAKE_REGS!=='undefined'?LAKE_REGS[l.midas]||'':''))}
-  ${sec('WATER QUALITY',`<div style="color:var(--cyan);font-weight:600">${esc(l.wq)}</div>`+kv('pH',l.ph)+kv('Water color (SPU)',l.color)+kv('Alkalinity (mg/L)',l.alk)+kv('Conductivity (µS/cm)',l.cond)+(l.wq==='Not assessed'?'<div class="status">Not assessed means no monitoring data was matched, not that the water is poor.</div>':''))}
-  ${sec('INVASIVE SPECIES',kv('Status',l.invStatus||'Unknown',l.invStatus==='Infested'?'alert':'')+kv('Present',l.invPresent)+kv('Vulnerability score (2024)',l.ais))}
-  ${sec('DEPTH PROFILE (SCHEMATIC)',l.max?`<div class="depth">${depthSVG(l)}</div><div class="status">Schematic only, not real bathymetry.</div>`:'')}
-  ${sec('PUBLIC ACCESS &amp; BOAT LAUNCHES',
-    kv('Public access listed',l.access)
-    +(l.launches.length?`<ul>${l.launches.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:'')
-    +l.sites.map((s,i)=>`<div class="site" data-site="${i}">◆ ${esc(s.kind)}${s.town?' · '+esc(s.town):''} — show on map</div>`).join('')
-    +(l.access==='No'?'<div class="status">No site in the state datasets. Private, town or unimproved access may still exist.</div>':''))}
-  ${sec('SHORELINE TOPOGRAPHY','<div class="seg"><button id="bTopo">VIEW TOPO MAP</button><button id="bStreet">VIEW STREET MAP</button></div>')}
-  <div class="sec links"><h5>RESOURCES</h5>
-    ${l.pdf?`<a target="_blank" rel="noopener" href="${esc(l.pdf)}">▸ MDIFW survey map with depth contours (PDF)</a>`:`<a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+lake+maine+pdf+MDIFW+survey">▸ Find MDIFW survey map (search)</a>`}
-    <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+boat+launch+public+access">▸ Public access / launch info (search)</a>
-  </div>
-  <div class="sec"><div class="warn">Public state data as of 2026-12-25. Check the official MDIFW survey map and current fishing laws before relying on it.</div></div>`;
-  $('#dBody').scrollTop=0;
-  $('#detail').classList.add('show');
-  $('#bTopo').onclick=()=>baseButtons.topo.click();$('#bStreet').onclick=()=>baseButtons.osm.click();
-  document.querySelectorAll('.site').forEach(e=>e.onclick=()=>map.flyTo(l.sites[e.dataset.site].ll,15,{duration:1}));
-  refresh();
+  const tabs={
+    overview:cols(
+      sec('Size and depth',num('Surface area',l.acres==null?null:l.acres<10?+l.acres.toFixed(2):Math.round(l.acres),'acres')+num('Maximum depth',l.max,'ft')+num('Mean depth',l.mean,'ft')+num('Elevation',l.elev,'ft')+num('Type',l.type)),
+      sec('Principal fisheries',para(principal.length?principal:l.principal)||'<p>None designated in the MDIFW data.</p>'),
+      sec(`Other fish present`,para(others)||(present.length?'':'<p>No species list available.</p>')),
+      sec('Fishery details',num('Fish species',present.length||null)+kv('Type (inferred)',l.fishery)+kv('Heritage fish',l.heritage)+kv('No longer present',l.extirpated||gone.join(', '))),
+      sec('Depth profile',l.max?`<div class="depth">${depthSVG(l)}</div>`+note(`The dashed line marks ${l.mean?'the mean depth':'a typical depth'}. Schematic only, not real bathymetry. Depths come from DEP sounding points; mean depth is calculated from them.`):''),
+      sec('Water quality',kv('Clarity and nutrients',l.wq)+kv('pH',l.ph)+kv('Water color (SPU)',l.color)+kv('Alkalinity (mg/L)',l.alk)+kv('Conductivity (µS/cm)',l.cond)+(l.wq==='Not assessed'?note('Not assessed means no monitoring data was matched, not that the water is poor.'):'')),
+      sec('Invasive species',kv('Status',l.invStatus||'Unknown',l.invStatus==='Infested'?'alert':'')+kv('Present',l.invPresent)+kv('Vulnerability score (2024)',l.ais)),
+      `<div class="sec links"><h3>Resources</h3>${l.pdf?`<a target="_blank" rel="noopener" href="${esc(l.pdf)}">MDIFW survey map with depth contours (PDF)</a>`:`<a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+lake+maine+pdf+MDIFW+survey">Find MDIFW survey map (search)</a>`}</div>`,
+      '<div class="sec"><p class="warn">Public state data as of 2026-12-25. Check the official MDIFW survey map and current fishing laws before relying on it.</p></div>'),
+    regulations:regsTab(l.regCodes||[],typeof LAKE_REGS!=='undefined'?LAKE_REGS[l.midas]||'':''),
+    stocking:stockTab(l),
+    access:cols(
+      sec('Public access',kv('Public access listed',l.access)+l.sites.map(s=>siteRow(s.ll,[s.kind,s.town])).join('')+(l.access==='No'?note('No site in the state datasets. Private, town or unimproved access may still exist.'):'')),
+      sec('Launch details',l.launches.length?`<ul>${l.launches.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>`:''),
+      sec('Shoreline maps','<div class="seg" style="margin-top:8px"><button data-setbase="topo">View topo map</button><button data-setbase="osm">View street map</button></div>'),
+      `<div class="sec links"><h3>Resources</h3><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+boat+launch+public+access">Public access and launch info (search)</a></div>`)
+  };
+  showDrawer(l.name,`${l.cty.join(' / ')} County, ${CAT[l.cat].one.toLowerCase()}, MIDAS ${String(l.midas).padStart(4,'0')}${l.aka.length?'. Also listed as '+l.aka.join(', '):''}`,tabs,stay);
+  if(stay)return;
+  if(l.bounds)fly(l.bounds,14);else flyPoint(l.ll,13);
+  refresh();drawHalo();renderList();
 }
-function closeDetail(){$('#detail').classList.remove('show');current=null;curStream=null;refresh()}
-$('#close').onclick=closeDetail;
-
-/* ---------- sidebar buttons: one panel open at a time ---------- */
-let openTab=null;
-function showTab(t){
-  openTab=openTab===t?null:t;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('act',b.dataset.t===openTab));
-  document.querySelectorAll('.sect').forEach(s=>s.classList.toggle('open',s.id==='sec-'+openTab));
-  $('.scroll').classList.toggle('open',!!openTab);
-}
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
-$('#search').addEventListener('input',()=>{if($('#search').value.trim()&&openTab!=='lakes'&&openTab!=='rivers'){openTab=null;showTab('lakes')}});
-renderList();refresh();
 
 /* ---------- rivers & streams (streams_data.js / streams_shapes.js load after the lakes) ---------- */
 const lineGroup=L.layerGroup().addTo(map), rpinGroup=L.layerGroup().addTo(map), secGroup=L.layerGroup().addTo(map),
       damGroup=L.layerGroup().addTo(map), rsiteGroup=L.layerGroup().addTo(map);
-const RV={sp:new Set(),all:false,fishing:true,book:false,regs:false,access:false,dam:false}, SMAP={}, RSEC=[], RDAM=[], RSITE=[];
-const inCountyS=s=>!state.county||s.cty.includes(state.county);
-const rvis=s=>s.pass&&inCountyS(s);
-const RFISH_MIN=3;
-function rpass(s){
-  if(RV.fishing&&!s.tier&&!((RV.dam&&s.dams.length)||(RV.access&&s.sites.length)))return false;
-  if(RV.sp.size){const want=[...RV.sp];if(RV.all?!want.every(x=>s.sp.has(x)):!want.some(x=>s.sp.has(x)))return false}
-  if(RV.book&&!(s.notes||s.season||s.book))return false;
-  if(RV.regs&&!(s.regCodes.length||s.regs))return false;
-  if(RV.access&&!s.sites.length)return false;
-  if(RV.dam&&!s.dams.length)return false;
-  return true;
-}
+const SMAP={}, RSEC=[], RDAM=[], RSITE=[];
 /* line thickness follows river size (length and stream order), and grows a little as you zoom in */
 const rsize=s=>{const m=s.mi||0,o=s.order||0;return m>=80||o>=6?5:m>=30||o>=5?4:m>=10||o>=4?3:m>=3||o>=3?2.2:1.4};
 const RZOOM=[.58,.72,.97,1.3]; let rband=1;
 const rstyle=(s,sel)=>{const w=rsize(s)*RZOOM[rband];
-  return sel?{color:'#e8a838',weight:w+2,opacity:1}:s.tier?{color:'#5aa9ff',weight:w,opacity:.95}:{color:'#4a78a8',weight:w*.85,opacity:.7}};
+  return sel?{color:COL.navy,weight:w+2,opacity:1}:s.tier?{color:COL.river,weight:w,opacity:.95}:{color:COL.minor,weight:w*.85,opacity:.8}};
 function lineOf(s){ /* a line is built the first time it is needed */
   if(s.line===undefined){
     const p=STREAM_SHAPES[s.id];
     s.line=p?L.polyline(p,Object.assign({smoothFactor:1.2,lineJoin:'round'},rstyle(s,false))).on('click',e=>{L.DomEvent.stopPropagation(e);openStream(s)}):null;
-    if(s.line)s.line.bindTooltip(esc(s.name)+(s.mi?` · ${s.mi} mi`:''),{sticky:true,className:'lbl'});
+    if(s.line)s.line.bindTooltip(esc(s.name)+(s.mi?`, ${s.mi} mi`:''),{sticky:true,className:'lbl'});
   }
   return s.line;
 }
 function pinOf(s){ /* streams with no mapped line get a dot at their listed point */
-  return s.mk||(s.mk=L.marker(s.ll,{icon:L.divIcon({className:'',html:'<div class="pin" style="background:#5aa9ff;color:#5aa9ff"></div>',iconSize:[14,14],iconAnchor:[7,7]}),title:s.name})
+  return s.mk||(s.mk=L.marker(s.ll,{icon:pinIcon(COL.river),title:s.name})
     .on('click',()=>openStream(s)).bindTooltip(esc(s.name)+(s.approx?' (approximate position)':''),{direction:'right',offset:[9,0],className:'lbl'}));
 }
 function refreshRivers(z,view){
@@ -476,130 +730,94 @@ function refreshRivers(z,view){
       toggle(rpinGroup,pinOf(s),sel||(ok&&s.tier&&z>=9&&view.contains(s.ll)));
     }
   });
+  const okS=s=>state.water!=='lakes'&&inCounty(s);
   const showSec=state.sections&&z>=9, showDam=state.dams&&z>=10, showSite=state.ramps&&z>=11;
-  RSEC.forEach(o=>toggle(secGroup,o.mk,curStream===o.s||(showSec&&inCountyS(o.s)&&view.contains(o.mk.getLatLng()))));
-  RDAM.forEach(o=>toggle(damGroup,o.mk,curStream===o.s||(showDam&&inCountyS(o.s)&&view.contains(o.mk.getLatLng()))));
-  RSITE.forEach(o=>toggle(rsiteGroup,o.mk,curStream===o.s||(showSite&&rvis(o.s)&&inCountyS(o.s)&&view.contains(o.mk.getLatLng()))));
+  RSEC.forEach(o=>toggle(secGroup,o.mk,curStream===o.s||(showSec&&okS(o.s)&&view.contains(o.mk.getLatLng()))));
+  RDAM.forEach(o=>toggle(damGroup,o.mk,curStream===o.s||(showDam&&okS(o.s)&&view.contains(o.mk.getLatLng()))));
+  RSITE.forEach(o=>toggle(rsiteGroup,o.mk,curStream===o.s||(showSite&&rvis(o.s)&&view.contains(o.mk.getLatLng()))));
 }
-function renderRivers(){
-  const q=$('#search').value.trim().toLowerCase();
-  const all=STREAMS.filter(rvis);
-  const rows=q&&openTab==='rivers'?all.filter(s=>s.hay.includes(q)):all;
-  const shown=rows.slice(0,300);
-  $('#rlist').innerHTML=shown.map(s=>`<div class="lk" data-id="${s.id}"><span class="dot" style="background:${s.tier?'#5aa9ff':'#4a78a8'}"></span><span>${esc(s.name)}</span><span>${s.mi==null?'':s.mi+' mi'}</span></div>`).join('')
-    +(rows.length>shown.length?`<div class="status">Longest ${shown.length} shown. Search or pick a county to find the rest.</div>`:'')
-    +(rows.length?'':'<div class="status">No rivers match.</div>');
-  $('#rcount').textContent=`(${all.length.toLocaleString()})`;
-}
-function rApply(){STREAMS.forEach(s=>s.pass=rpass(s));refresh();renderRivers()}
 function initRivers(){
-  const spCount={};
   STREAMS.forEach(s=>{
     s.cty=s.cty||[];s.species=s.species||[];s.sections=s.sections||[];s.dams=s.dams||[];s.sites=s.sites||[];s.regCodes=s.regCodes||[];s.stocked=s.stocked||[];
     s.sp=new Set(s.species.filter(x=>x[1]!=='Historic / protected').map(x=>x[0].toLowerCase()));
-    s.sp.forEach(n=>{if(s.tier)spCount[n]=(spCount[n]||0)+1});
     s.hay=[s.name,s.id,s.cty.join(' '),[...s.sp].join(' ')].join(' ').toLowerCase();
-    s.pass=!!s.tier;SMAP[s.id]=s;
+    SMAP[s.id]=s;
     const p=STREAM_SHAPES[s.id];
     if(p){let a=90,b=180,c=-90,d=-180;p.forEach(path=>path.forEach(([la,lo])=>{if(la<a)a=la;if(la>c)c=la;if(lo<b)b=lo;if(lo>d)d=lo}));s.bounds=L.latLngBounds([[a,b],[c,d]])}
-    s.sections.forEach(x=>RSEC.push({s,mk:L.marker(x.ll,{icon:L.divIcon({className:'',html:'<div class="secpin"></div>',iconSize:[12,12],iconAnchor:[6,6]}),zIndexOffset:400})
-      .bindPopup(`<b>${esc(x.river)} — ${esc(x.name)}</b><br>Fishing guide book p. ${esc(x.page)}${x.species?' · '+esc(x.species):''}${x.size?'<br>Size: '+esc(x.size):''}${x.season?'<br>Best: '+esc(x.season):''}${x.access?'<br>Access: '+esc(x.access):''}<br><a href="#" style="color:#0a6a8a" onclick="openRiver(\''+s.id+'\');return false">Open river details</a>`)}));
-    s.dams.forEach(x=>RDAM.push({s,mk:L.marker(x.ll,{icon:L.divIcon({className:'',html:'<div class="dampin"></div>',iconSize:[10,10],iconAnchor:[5,5]}),zIndexOffset:300})
-      .bindPopup(`<b>${esc(x.name)}</b><br>${esc(s.name)}${x.town?' · '+esc(x.town):''}${x.fishway?'<br>Fishway: '+esc(x.fishway):''}${x.breach?'<br>Breach: '+esc(x.breach):''}<br><i>The dam survey can include dams that have since been removed.</i>`)}));
-    s.sites.forEach(x=>RSITE.push({s,mk:L.marker(x.ll,{icon:siteIcon,zIndexOffset:500})
-      .bindPopup(`<b>${esc(s.name)}</b><br>${esc(x.kind)}${x.town?' · '+esc(x.town):''}${x.info?'<br>'+esc(x.info):''}`)}));
+    s.sections.forEach(x=>RSEC.push({s,mk:L.marker(x.ll,{icon:L.divIcon({className:'',html:'<div class="secpin"></div>',iconSize:[12,12],iconAnchor:[6,6]}),zIndexOffset:400,title:`${x.river}: ${x.name}`})
+      .bindPopup(`<b>${esc(x.river)}: ${esc(x.name)}</b><br>Fishing guide book p. ${esc(x.page)}${x.species?', '+esc(x.species):''}${x.size?'<br>Size: '+esc(x.size):''}${x.season?'<br>Best: '+esc(x.season):''}${x.access?'<br>Access: '+esc(x.access):''}<br><button class="linkbtn" onclick="openRiver('${esc(s.id)}')">Open river details</button>`)}));
+    s.dams.forEach(x=>RDAM.push({s,mk:L.marker(x.ll,{icon:L.divIcon({className:'',html:'<div class="dampin"></div>',iconSize:[11,11],iconAnchor:[5.5,5.5]}),zIndexOffset:300,title:x.name})
+      .bindPopup(`<b>${esc(x.name)}</b><br>${esc(s.name)}${x.town?', '+esc(x.town):''}${x.fishway?'<br>Fishway: '+esc(x.fishway):''}${x.breach?'<br>Breach: '+esc(x.breach):''}<br><i>The dam survey can include dams that have since been removed.</i>`)}));
+    s.sites.forEach(x=>RSITE.push({s,mk:L.marker(x.ll,{icon:siteIcon,zIndexOffset:500,title:`${x.kind}, ${s.name}`})
+      .bindPopup(`<b>${esc(s.name)}</b><br>${esc(x.kind)}${x.town?', '+esc(x.town):''}${x.info?'<br>'+esc(x.info):''}`)}));
   });
   STREAMS.sort((a,b)=>(b.mi||0)-(a.mi||0)||a.name.localeCompare(b.name));
-  const nF=STREAMS.filter(s=>s.tier).length;
-  $('#rivers').innerHTML=`<div class="status" style="margin:0 0 8px">${nF} rivers and brooks with fishing information, ${STREAMS.length.toLocaleString()} named waters in all. Pick a county under REGION to narrow them.</div>
-    <div class="status" style="display:flex;gap:10px;align-items:center;margin:0 0 8px">Line thickness shows size:
-      <svg width="120" height="16" viewBox="0 0 120 16"><g stroke="#5aa9ff" stroke-linecap="round"><line x1="2" x2="26" y1="8" y2="8" stroke-width="1"/><line x1="32" x2="56" y1="8" y2="8" stroke-width="1.6"/><line x1="62" x2="86" y1="8" y2="8" stroke-width="2.6"/><line x1="92" x2="118" y1="8" y2="8" stroke-width="3.8"/></g></svg>brook → river</div>
-    <div class="chips" id="rFish"></div>
-    <div class="seg" id="rMode" style="margin-top:8px"><button class="act" data-m="any">ANY SELECTED</button><button data-m="all">ALL SELECTED</button></div>
-    <div id="rTogs" style="margin-top:8px"></div>
-    <div class="seg" style="margin-top:8px"><button id="rReset">RESET</button><button id="rZoom">ZOOM TO MATCHES</button></div>
-    <h4>RIVERS &amp; STREAMS</h4><div id="rlist"></div>`;
-  Object.entries(spCount).filter(([,c])=>c>=RFISH_MIN).sort((a,b)=>b[1]-a[1]).forEach(([n,c])=>{
-    const b=document.createElement('button');b.className='fchip';b.dataset.s=n;b.innerHTML=`${cap(n)}<small>${c}</small>`;
-    b.onclick=()=>{RV.sp.has(n)?RV.sp.delete(n):RV.sp.add(n);b.classList.toggle('act',RV.sp.has(n));rApply()};
-    $('#rFish').appendChild(b);
-  });
-  $('#rMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;RV.all=b.dataset.m==='all';[...$('#rMode').children].forEach(x=>x.classList.toggle('act',x===b));rApply()};
-  [['fishing','Only waters with fishing information',true],['book','Has fishing-guide notes (book)'],['regs','Has special regulations'],['access','Has a public access point'],['dam','Has a dam']].forEach(([k,n,on])=>{
-    const d=document.createElement('div');d.className='row'+(on?' on':'');d.innerHTML=`<span>${n}</span><span class="tog" style="margin-left:auto"></span>`;
-    d.onclick=()=>{RV[k]=!RV[k];d.classList.toggle('on',RV[k]);rApply()};$('#rTogs').appendChild(d);
-  });
-  $('#rReset').onclick=()=>{Object.assign(RV,{sp:new Set(),all:false,fishing:true,book:false,regs:false,access:false,dam:false});
-    document.querySelectorAll('#rFish .fchip').forEach(x=>x.classList.remove('act'));
-    document.querySelectorAll('#rTogs .row').forEach((x,i)=>x.classList.toggle('on',i===0));
-    [...$('#rMode').children].forEach((x,i)=>x.classList.toggle('act',i===0));rApply()};
-  $('#rZoom').onclick=()=>{const m=STREAMS.filter(s=>rvis(s)&&s.tier);if(!m.length)return;
-    map.flyToBounds(L.latLngBounds(m.map(s=>s.ll)),{paddingTopLeft:[300,40],paddingBottomRight:[40,60],maxZoom:11,duration:1})};
-  $('#rlist').onclick=e=>{const d=e.target.closest('.lk');if(d)openRiver(d.dataset.id)};
   streamsReady=true;
-  renderRivers();refresh();
-  if(current)openLake(current,true);
+  buildSpecies();apply();
+  if(query())runSearch();
 }
-const openRiver=id=>openStream(SMAP[id]);
+const openRiver=id=>{map.closePopup();openStream(SMAP[id])};
 function openStream(s){
   current=null;curStream=s;
-  if(s.bounds)map.flyToBounds(s.bounds,{paddingTopLeft:[300,50],paddingBottomRight:[440,50],maxZoom:13,duration:1});
-  else map.flyTo(s.ll,12,{duration:1});
   const wqShort=(s.wq||'').split(' - ')[0]||null;
-  $('#dName').textContent=s.name;
-  $('#dSub').textContent=`${s.cty.length?s.cty.join(' / ')+' County · ':''}${s.mi!=null?s.mi+' mi mapped · ':''}Stream ${s.id}${s.approx?' · position approximate':''}`;
   const present=s.species.filter(x=>x[1]!=='Historic / protected');
   const stockedSp=present.filter(x=>x[1]==='Stocked').map(x=>x[0]), reportedSp=present.filter(x=>x[1]!=='Stocked').map(x=>x[0]);
   const prot=s.species.filter(x=>x[1]==='Historic / protected').map(x=>x[0]);
   const q=encodeURIComponent(s.name+' Maine');
   const bktShort={'Maintain barrier (do not connect)':'Keep barrier'}[s.bkt]||s.bkt||null;
-  const secHtml=s.sections.length?sec('BOOK RIVER SECTIONS',s.sections.map((x,i)=>`<div class="site" data-sec="${i}">◆ ${esc(x.name)}${x.species?' · '+esc(x.species):''}${x.season?' · '+esc(x.season):''} — show on map</div>`).join('')+'<div class="status">Section points are estimated on the river line, not surveyed fishing spots.</div>'):'';
-  const accHtml=sec('PUBLIC ACCESS',s.sites.length?s.sites.map((x,i)=>`<div class="site" data-site="${i}">◆ ${esc(x.kind)}${x.town?' · '+esc(x.town):''}${x.info?' · '+esc(x.info):''} — show on map</div>`).join(''):'');
-  const damHtml=s.dams.length?sec('DAMS ON THIS RIVER',s.dams.map((x,i)=>`<div class="site" data-dam="${i}">■ ${esc(x.name)}${x.town?' ('+esc(x.town)+')':''}${x.fishway?' · fishway: '+esc(x.fishway):''}${x.breach?' · breach: '+esc(x.breach):''} — show on map</div>`).join('')+'<div class="status">The dam survey can include dams that have since been removed.</div>'):'';
-  const body=s.tier?`
-  <div class="grid">${card('LENGTH',s.mi,'mi')}${card('STREAM ORDER',s.order)}${card('DRAINAGE',s.drain,'sq mi')}
-    ${card('WATER CLASS',wqShort)}${card('WILD BKT PRIORITY',bktShort)}${card('FISH SPECIES',present.length||null)}</div>
-  <div class="status">Length is measured from simplified state lines, so it runs slightly short. Water class is the legal goal, not a measured result.</div>
-  ${sec('FISH',(chips(reportedSp)+chips(stockedSp,'p'))||'<p>No species list available.</p>')}
-  ${prot.length?sec('PROTECTED / HISTORIC',`<p>${esc(prot.join(', '))}. Sea-run Atlantic salmon may not be fished for or possessed in Maine. Release any caught at once.</p>`):''}
-  ${sec('STOCKING 2010–2026',s.stocked.length?kv('Species',s.stocked.join('; '))+kv('Last stocked',s.lastStocked)+kv('Total fish stocked',s.totalStocked==null?null:fmt(s.totalStocked))+kv('Years stocked',s.yearsStocked):'<p>No stocking recorded.</p>')}
-  ${sec('SPECIAL REGULATIONS (2026)',regsBlock(s.regCodes,s.regs))}
-  ${sec('FISHING GUIDE (DELORME BOOK)',kv('Best season',s.season)+(s.notes?`<p>${esc(s.notes)}</p>`:'')+kv('Book reference',s.book)+kv('Atlas map / grid',s.atlas)
-    +((s.season||s.notes||s.book)?'<div class="warn" style="margin-top:6px">The book is old. Dams have been removed and Atlantic salmon fishing has closed since it was printed. Seasons, access roads and landowner permission may have changed.</div>':''))}
-  ${secHtml}${accHtml}${damHtml}
-  ${sec('WATER QUALITY CLASS',kv('Class (by length)',s.wq)+kv('Class mileage',s.wqMiles))}
-  ${sec('HABITAT',kv('Atlantic salmon watershed',s.salmonShed)+kv('Surveyed salmon habitat',s.salmonHab)+kv('Rainbow smelt habitat',s.smelt))}
-  ${sec('TOWNS CROSSED',s.towns?`<p>${esc(s.towns.length>320?s.towns.slice(0,320)+'…':s.towns)}</p>`:'')}`
-  :`<div class="grid">${card('LENGTH',s.mi,'mi')}${card('STREAM ORDER',s.order)}</div>
-  <div class="sec"><p>This is a named water on the state map. No fish, stocking or regulation information has been compiled for it yet.</p></div>${secHtml}${accHtml}${damHtml}`;
-  $('#dBody').innerHTML=body+`
-  <div class="sec links"><h5>RESOURCES</h5>
-    <a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+fishing">▸ Fishing info (search)</a>
-    <a target="_blank" rel="noopener" href="https://www1.maine.gov/ifw/docs/25-MDIFW-23-FISHING-LAWBOOK-2026.pdf">▸ MDIFW 2026 fishing law book (PDF)</a>
-  </div>
-  <div class="sec"><div class="warn">Public state data and a printed fishing guide, compiled 2026-12-25. A blank regulation does not mean a stream is open or unrestricted. Tidal waters are managed by the Department of Marine Resources, whose rules are not included here. Check current MDIFW laws before fishing.</div></div>`;
-  $('#dBody').scrollTop=0;
-  $('#detail').classList.add('show');
-  document.querySelectorAll('#dBody .site').forEach(e=>e.onclick=()=>{
-    const d=e.dataset;const pt=d.sec!=null?s.sections[d.sec].ll:d.site!=null?s.sites[d.site].ll:s.dams[d.dam].ll;map.flyTo(pt,15,{duration:1})});
-  refresh();
+  const links=`<div class="sec links"><h3>Resources</h3><a target="_blank" rel="noopener" href="https://www.google.com/search?q=${q}+fishing">Fishing info (search)</a><a target="_blank" rel="noopener" href="${LAWBOOK}">MDIFW 2026 fishing law book (PDF)</a></div>`;
+  const caution='<div class="sec"><p class="warn">Public state data and a printed fishing guide, compiled 2026-12-25. A blank regulation does not mean a stream is open or unrestricted. Tidal waters are managed by the Department of Marine Resources, whose rules are not included here. Check current MDIFW laws before fishing.</p></div>';
+  const tabs={
+    overview:s.tier?cols(
+      sec('River facts',num('Length',s.mi,'mi')+num('Stream order',s.order)+num('Drainage',s.drain,'sq mi')+num('Water class',wqShort)+num('Wild brook trout priority',bktShort)+num('Fish species',present.length||null)+note('Length is measured from simplified state lines, so it runs slightly short. Water class is the legal goal, not a measured result.')),
+      sec('Fish',(reportedSp.length?kv('Reported',reportedSp.join(', ')):'')+(stockedSp.length?kv('Stocked',stockedSp.join(', ')):'')||'<p>No species list available.</p>'),
+      prot.length?sec('Protected or historic',`<p>${esc(prot.join(', '))}. Sea-run Atlantic salmon may not be fished for or possessed in Maine. Release any caught at once.</p>`):'',
+      sec('Fishing guide (DeLorme book)',kv('Best season',s.season)+(s.notes?`<p>${esc(s.notes)}</p>`:'')+kv('Book reference',s.book)+kv('Atlas map / grid',s.atlas)
+        +((s.season||s.notes||s.book)?'<p class="warn">The book is old. Dams have been removed and Atlantic salmon fishing has closed since it was printed. Seasons, access roads and landowner permission may have changed.</p>':'')),
+      sec('Water quality class',kv('Class (by length)',s.wq)+kv('Class mileage',s.wqMiles)),
+      sec('Habitat',kv('Atlantic salmon watershed',s.salmonShed)+kv('Surveyed salmon habitat',s.salmonHab)+kv('Rainbow smelt habitat',s.smelt)),
+      sec('Towns crossed',s.towns?`<p>${esc(s.towns.length>320?s.towns.slice(0,320)+'…':s.towns)}</p>`:''),
+      links,caution)
+      :cols(sec('River facts',num('Length',s.mi,'mi')+num('Stream order',s.order)),'<div class="sec"><p>This is a named water on the state map. No fish, stocking or regulation information has been compiled for it yet.</p></div>',links,caution),
+    regulations:regsTab(s.regCodes,s.regs||'',caution),
+    stocking:s.tier?stockTab(s):'<p>No stocking information has been compiled for this water yet.</p>',
+    access:cols(
+      sec('Public access',s.sites.map(x=>siteRow(x.ll,[x.kind,x.town,x.info])).join('')||'<p>No public access point in the state datasets. Private, town or unimproved access may still exist.</p>'),
+      s.sections.length?sec('Book river sections',s.sections.map(x=>siteRow(x.ll,[x.name,x.species,x.season])).join('')+note('Section points are estimated on the river line, not surveyed fishing spots.')):'',
+      s.dams.length?sec('Dams on this river',s.dams.map(x=>siteRow(x.ll,[x.name,x.town,x.fishway&&'fishway: '+x.fishway,x.breach&&'breach: '+x.breach])).join('')+note('The dam survey can include dams that have since been removed.')):'')
+  };
+  showDrawer(s.name,[s.cty.length&&s.cty.join(' / ')+' County',wqShort?`class ${wqShort} river or stream`:'river or stream','stream '+s.id,s.approx&&'position approximate'].filter(Boolean).join(', '),tabs);
+  if(s.bounds)fly(s.bounds,13);else flyPoint(s.ll,12);
+  refresh();drawHalo();renderList();
 }
+
+/* ---------- start ---------- */
+setNav(innerWidth<1360);
+if(!MOBILE.matches)showPanel('explore');
+document.body.dataset.base=base;
+renderList();syncUI();
+map.fitBounds(MAINE,{...pads(),animate:false});
+refresh();
+let sizeTimer;
+new ResizeObserver(()=>{clearTimeout(sizeTimer);sizeTimer=setTimeout(()=>{map.invalidateSize({animate:false});if(snap)setSnap(snap)},60)}).observe($('#stage'));
+MOBILE.addEventListener('change',()=>{sheetOff();setNav(innerWidth<1360)});
+function sheetOff(){$('#filters').classList.remove('is-open');$('#scrim').hidden=true;$('#openFilters').setAttribute('aria-expanded','false');dropdowns.forEach(d=>d.close())}
 
 /* Lake outlines are a big file, so they load after the map is already usable. */
 (function(){
-  const s=document.createElement('script');s.src='lakes_shapes.js';
-  s.onload=()=>{
+  const load=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(src);document.head.appendChild(t)});
+  load('lakes_shapes.js').then(()=>{
     LAKES.forEach(l=>{const poly=SHAPES[l.midas];if(!poly)return;const c=CAT[l.cat].c;
-      l.shape=L.polygon(poly,{color:c,weight:1,opacity:.85,fillColor:c,fillOpacity:.22,smoothFactor:1.5}).on('click',()=>openLake(l));
+      l.shape=L.polygon(poly,{color:c,weight:1,opacity:.9,fillColor:c,fillOpacity:.35,smoothFactor:1.5}).on('click',()=>openLake(l));
       l.bounds=l.shape.getBounds();delete SHAPES[l.midas]});
-    if(current&&current.bounds)map.flyToBounds(current.bounds,{paddingTopLeft:[300,50],paddingBottomRight:[440,50],maxZoom:14,duration:1});
-    refresh();
-    /* then the official rules and the rivers, one after the other */
-    const load=src=>new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(src);document.head.appendChild(t)});
-    load('reg_codes.js').then(()=>load('lakes_regs.js')).then(()=>{if(current)openLake(current,true)}).catch(e=>console.warn('rules not loaded',e));
-    load('streams_data.js').then(()=>load('streams_shapes.js')).then(initRivers).catch(e=>console.warn('rivers not loaded',e));
-  };
-  document.head.appendChild(s);
+    if(current&&current.bounds)fly(current.bounds,14);
+    refresh();drawHalo();
+  }).catch(e=>console.warn('outlines not loaded',e)).then(()=>{
+    /* then the official rules and the rivers, side by side */
+    const redraw=s=>{regsState=s;if(current)openLake(current,true)};
+    load('reg_codes.js').then(()=>load('lakes_regs.js')).then(()=>redraw('ready')).catch(e=>{console.warn('rules not loaded',e);redraw('failed')});
+    load('streams_data.js').then(()=>load('streams_shapes.js')).then(initRivers).catch(e=>{console.warn('rivers not loaded',e);$('#rstats').textContent='Rivers and streams could not load. Reload the page to try again.'});
+  });
 })();
 </script>
 </body>

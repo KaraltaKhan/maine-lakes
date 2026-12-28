@@ -24,6 +24,7 @@ node scripts/build-data.mjs --force         # rebuild data even if it looks up t
 - `app/` is the source. `source-data/` holds the records it is built from.
 - The top-level `index.html`, `assets/` and `data/` are the built site that GitHub Pages serves. Never edit them by hand. A change is only published once `npm run site` has been run and its output committed.
 - `app/public/data/` is also generated, and ignored by git.
+- A downloaded copy of this folder may have no `.git`. To publish from one, run `npm run site`, copy the project into a clone of `soup6/maine-lakes` (without `node_modules`, `dist` or `app/public/data`), then commit and push to `main`. GitHub Pages takes a minute or two to update.
 
 ## Data pipeline
 
@@ -52,6 +53,8 @@ Conventions that are easy to get wrong:
 - Components do not move the map themselves. They set `app.target` (through `show`, `goTo` or `setCounty`), and `MapView.svelte` responds.
 - `src/lib/style.ts` builds the entire MapLibre style: basemap plus the `atlas-*` layers. Filters reach the map as layer filters from `viewFilters()`, and changing basemap replaces the whole style.
 - `src/lib/prefs.svelte.ts` may write preferences to the browser only with the visitor's consent. Settings that arrive in a shared link are not saved unless the visitor changes them.
+- The sideways-phone condition is in both `src/lib/layout.ts` and the media queries in `src/atlas.css`. Change them together.
+- The look is carried over from the original atlas on purpose. Reuse the classes and colors in `atlas.css`, and don't restyle the interface unless asked.
 
 ## Tests
 
